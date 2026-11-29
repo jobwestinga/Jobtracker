@@ -70,7 +70,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1024)
 @app.middleware("http")
 async def private_data_headers(request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith(("/api/", "/sync/")) or request.url.path == "/ops":
+    if request.url.path.startswith(("/api/", "/sync/", "/ops/")) or request.url.path == "/ops":
         response.headers["Cache-Control"] = "no-store"
         vary = [value.strip() for value in response.headers.get("Vary", "").split(",") if value.strip()]
         if "authorization" not in {value.lower() for value in vary}:

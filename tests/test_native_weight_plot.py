@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from jobtracker.core.weight_plot import (
-    WeightPoint, loess, pchip, points_for, range_start, rolling_mean, trend_for, year_ticks,
+    WeightPoint, loess, pchip, points_for, range_start, rolling_mean, trend_between, trend_for, year_ticks,
 )
 
 REFERENCE = json.loads((Path(__file__).parent / "mobile/fixtures/weight_math.json").read_text())
@@ -89,3 +89,12 @@ def test_year_grid_uses_calendar_boundaries_and_inclusive_endpoints():
     assert year_ticks(date.min.toordinal(), date.min.toordinal()) == [(1, 1)]
     assert year_ticks(float("nan"), 10) == []
     assert year_ticks(10, 1) == []
+
+
+def test_trend_between_slices_whole_history_without_refitting():
+    full = [WeightPoint(10 + i, 80.0 + i * 0.1) for i in range(10)]
+    sliced = trend_between(full, 13.0, 16.0)
+    assert [point.x for point in sliced] == [13.0, 14.0, 15.0, 16.0]
+    assert trend_between([], 10.0, 20.0) == []
+    assert trend_between(full, float("nan"), 15.0) == []
+    assert trend_between(full, 16.0, 13.0) == []

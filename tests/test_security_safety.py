@@ -221,11 +221,12 @@ def test_retry_with_identical_payload_replays_original_result(world):
 
 
 def test_private_api_response_headers_prevent_network_cache_storage(world):
-    response = world.http.get("/api/snapshot")
-    assert response.headers["Cache-Control"] == "no-store"
-    assert "Authorization" in response.headers["Vary"]
-    assert response.headers["X-Content-Type-Options"] == "nosniff"
-    assert response.headers["Referrer-Policy"] == "no-referrer"
+    for path in ("/api/snapshot", "/ops/known"):
+        response = world.http.get(path)
+        assert response.headers["Cache-Control"] == "no-store", path
+        assert "Authorization" in response.headers["Vary"], path
+        assert response.headers["X-Content-Type-Options"] == "nosniff", path
+        assert response.headers["Referrer-Policy"] == "no-referrer", path
 
 
 def test_nonfinite_operation_params_are_refused_before_mutation(world):

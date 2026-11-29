@@ -579,12 +579,33 @@ def test_weight_view_reuses_plot_rules_and_keeps_imported_precision(engine, data
     assert [r["weight_kg"] for r in view["rows"]] == [80.0, 81.23, 82.46, 85.535]
     assert view["rows"][0]["change"] == pytest.approx(80.0 - 81.23)
     stored = database._weights.list_rows()
-    expected = weight_plot.trend_for(weight_plot.points_for([dict(r) for r in stored], start=weight_plot.range_start(today.date(), 90), end=today.date()), "loess", 0.5)
+    full_points = weight_plot.points_for([dict(r) for r in stored], historic=False)
+    vis_points = weight_plot.points_for([dict(r) for r in stored], start=weight_plot.range_start(today.date(), 90), end=today.date(), historic=False)
+    expected = weight_plot.trend_between(weight_plot.trend_for(full_points, "loess", 0.5), vis_points[0].x, vis_points[-1].x)
     assert view["trend"] == [[p.x, p.y] for p in expected]
     assert view["badge"]["from"] == (today - timedelta(days=20)).date().isoformat()
     assert view["badge"]["delta"] == round(80.0 - 82.46, 1)
     assert view["summary"]["count"] == 4
     assert engine.call("weight.view", {"range": "7"})["outcome"] == protocol.INVALID
+
+
+def test_weight_view_short_range_fits_whole_history_loess(engine, database):
+    today = datetime.now().replace(hour=7, minute=0, second=0, microsecond=0)
+    rows = [
+        {"measured_at": (today - timedelta(days=d)).isoformat(),
+         "weight_kg": round(80.0 - 0.05 * (300 - d) + (0.4 if d % 2 == 0 else -0.4), 2),
+         "source": "scale"}
+        for d in range(300)
+    ]
+    database._weights.import_rows(rows)
+    full_view = engine.ok("weight.view", {"range": "all", "smoothing": "loess", "span": 0.04, "historic": False})
+    short_view = engine.ok("weight.view", {"range": "30", "smoothing": "loess", "span": 0.04, "historic": False})
+    x0, x1 = short_view["points"][0]["x"], short_view["points"][-1]["x"]
+    expected_slice = [pair for pair in full_view["trend"] if x0 <= pair[0] <= x1]
+    assert short_view["trend"] == expected_slice
+    # Smoothed whole-history LOESS must differ from raw zig-zag weighings in a 30d window.
+    max_diff = max(abs(p["y"] - t[1]) for p, t in zip(short_view["points"], short_view["trend"]))
+    assert max_diff > 0.2
 
 
 def test_backup_export_writes_complete_files_and_import_merges_atomically(synced_engine, tmp_path):

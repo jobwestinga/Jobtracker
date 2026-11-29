@@ -166,6 +166,13 @@ def trend_for(points, mode="loess", span=0.04):
     return pchip(old + fitted[:20], until=fitted[0].x) + fitted if old else fitted
 
 
+def trend_between(trend, x0: float, x1: float) -> list[WeightPoint]:
+    """Visible stretch of a whole-history trend inside [x0, x1]."""
+    if not trend or not math.isfinite(x0) or not math.isfinite(x1) or x0 > x1:
+        return []
+    return [point for point in trend if x0 <= point.x <= x1]
+
+
 def thirty_day_change(rows, latest: date, *, historic=False) -> dict | None:
     """First-to-last change inside the latest reading's trailing 30 days.
 

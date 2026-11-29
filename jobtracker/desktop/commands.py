@@ -847,8 +847,10 @@ def weight_view(ctx, params):
     rows = [point.row for point in weight_plot.points_for(ctx.service.list_weight_measurements(), historic=True)]
     end = date.today()
     start = weight_plot.range_start(end, int(choice)) if choice != "all" else None
+    full_points = weight_plot.points_for(rows, historic=historic)
     points = weight_plot.points_for(rows, start=start, end=end if start else None, historic=historic)
-    trend = weight_plot.trend_for(points, mode, span)
+    full_trend = weight_plot.trend_for(full_points, mode, span)
+    trend = weight_plot.trend_between(full_trend, points[0].x, points[-1].x) if points else []
     result = {
         "rows": weight_plot.history_changes(rows),
         "points": [{"x": p.x, "y": p.y, "uid": p.row.get("uid"), "measured_at": p.row["measured_at"], "source": p.row.get("source")} for p in points],

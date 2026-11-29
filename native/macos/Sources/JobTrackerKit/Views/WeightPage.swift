@@ -117,6 +117,7 @@ struct WeightPage: View {
                 Toggle("Show dots", isOn: Binding(get: { store.showDots }, set: { store.setChartOption(dots: $0) }))
                 Toggle("Historic readings", isOn: Binding(get: { store.historic }, set: { store.setChartOption(historic: $0) }))
                 Toggle("Tangent", isOn: $store.tangent)
+                    .disabled(store.smoothing == "none")
                     .help("Hover the plot to touch the trend with a tangent; its slope shows the daily calorie surplus or deficit")
                 Spacer()
                 Text("Curve span")
@@ -125,7 +126,7 @@ struct WeightPage: View {
             }
             if let view = store.view {
                 WeightChartView(data: view, showDots: store.showDots, highContrast: store.highContrast, viewport: $store.viewport,
-                                tangentMode: store.tangent) { store.edit($0) }
+                                tangentMode: store.tangent && store.smoothing != "none") { store.edit($0) }
                     .frame(maxHeight: .infinity)
                 HStack {
                     Text(store.tangent ? "Hover to place the tangent · pinch to zoom" : "Pinch to zoom · scroll to pan").font(TypeRole.caption.font).foregroundColor(theme.textSecondary.color)

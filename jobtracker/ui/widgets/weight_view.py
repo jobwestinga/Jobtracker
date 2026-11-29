@@ -512,9 +512,13 @@ class WeightView(QWidget):
             return
         self._chart_key = key
         start = weight_plot.range_start(end, int(choice)) if choice != "all" else None
-        points = weight_plot.points_for(self._rows, start=start, end=end if start else None, historic=self._historic.isChecked())
+        historic = self._historic.isChecked()
+        full_points = weight_plot.points_for(self._rows, historic=historic)
+        points = weight_plot.points_for(self._rows, start=start, end=end if start else None, historic=historic)
+        full_trend = weight_plot.trend_for(full_points, mode, self._span.value())
+        trend = weight_plot.trend_between(full_trend, points[0].x, points[-1].x) if points else []
         self._span.setEnabled(mode == "loess")
-        self._chart.set_data(points, weight_plot.trend_for(points, mode, self._span.value()))
+        self._chart.set_data(points, trend)
         if points:
             range_delta = points[-1].y - points[0].y
             summary_parts = [
