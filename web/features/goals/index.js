@@ -1,5 +1,5 @@
 import { $, el } from "../../shared/dom.js";
-import { openSheet, createSheetAction, field } from "../../shared/sheet.js";
+import { openSheet, createSheetAction, field, submitOnReturn } from "../../shared/sheet.js";
 import { uuid } from "../../shared/ids.js";
 
 export function createGoalsFeature({ store, act, banner, render, getView, reorderButtons }) {
@@ -285,6 +285,7 @@ export function createGoalsFeature({ store, act, banner, render, getView, reorde
         if (!submit.canSubmit() || !validText(newMilestone, "Enter a milestone title.")) return;
         await submit("add_milestone", { goal_uid: goal.uid, title }, { uid: uuid() });
       };
+      submitOnReturn(newMilestone, addBtn);
       addRow.append(newMilestone, addBtn);
       body.append(addRow);
 
@@ -298,6 +299,7 @@ export function createGoalsFeature({ store, act, banner, render, getView, reorde
           deadline: deadline.value || null,
         });
       };
+      submitOnReturn(name, save);
       body.append(save);
       reorderButtons(body, (store.snapshot?.goals || []).filter((row) => Boolean(row.is_completed) === Boolean(goal.is_completed)),
         goal.uid, "set_goal_order", { completed: Boolean(goal.is_completed) }, submit);
@@ -329,6 +331,7 @@ export function createGoalsFeature({ store, act, banner, render, getView, reorde
         if (!submit.canSubmit() || !validText(name, "Enter a goal title.") || !deadline.reportValidity()) return;
         await submit("add_goal", { name: title, notes: notes.value, deadline: deadline.value || null }, { uid: uuid() });
       };
+      submitOnReturn(name, save);
       body.append(save);
     });
   }

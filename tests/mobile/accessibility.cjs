@@ -176,6 +176,14 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Add goal');
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'add-goal');
+    // Return in a one-line field submits the sheet, and the iPhone keyboard says so.
+    await page.locator('#add-goal').focus(); await page.keyboard.press('Enter');
+    const title = page.getByLabel('Title', { exact: true });
+    assert.equal(await title.getAttribute('enterkeyhint'), 'done');
+    await title.fill('Goal from Return');
+    await title.press('Enter');
+    assert.deepEqual(await page.evaluate(() => writes.at(-1)), { op: 'add_goal', params: { name: 'Goal from Return', notes: '', deadline: null } });
+    await page.keyboard.press('Escape');
     await page.locator('.goal-head > [role="button"]').focus(); await page.keyboard.press('Enter');
     assert.equal(await page.locator('.goal-head > [role="button"]').getAttribute('aria-expanded'), 'true');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.goalFocus), 'expand:goal');
@@ -240,7 +248,10 @@ const server = http.createServer((req, res) => {
     await page.waitForSelector('.bar-col');
     assert.equal(await page.locator('[data-mode="bars"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.evaluate(() => document.activeElement.dataset.mode), 'bars');
-    await page.screenshot({ path: '/tmp/jobtracker-mobile-graph-review.png' });
+    // Same artifact folder as browser.cjs, so a run can keep its screenshots out of /tmp.
+    const output = process.env.JOBTRACKER_BROWSER_ARTIFACTS || '/tmp/jobtracker-mobile-check';
+    fs.mkdirSync(output, { recursive: true });
+    await page.screenshot({ path: path.join(output, 'graph-review.png') });
     await page.locator('.bar-col').last().focus(); await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => daysOpened.length), 1);
     assert.match(await page.locator('.bar-col').last().getAttribute('aria-label'), /Physics/);

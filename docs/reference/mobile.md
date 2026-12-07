@@ -85,6 +85,9 @@ them does.
   Hour labels retain daily intensity tiers; the API supplies the
   normalized intensity for weekly/monthly buckets. Up/Down on graph mode
   buttons selects Stacked Bar/Agenda and keeps focus on the selected control.
+- Return in a sheet's one-line field presses that sheet's button
+  (`submitOnReturn` in `shared/sheet.js`, which also sets `enterkeyhint`). Keep
+  every field at 16 px or more: iOS zooms into smaller fields when tapped.
 - Poll while foregrounded, never while a sheet is open. Preserve drafts and
   existing interactive DOM during refreshes; timer-only updates must not rebuild
   a form or chart.

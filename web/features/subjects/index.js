@@ -1,7 +1,7 @@
 import { $, el, safeColor, captureFocus, restoreFocus } from "../../shared/dom.js";
 import { localIso } from "../../shared/time.js";
 import { hms, hm, clockOf } from "../../shared/format.js";
-import { openSheet, createSheetAction, field } from "../../shared/sheet.js";
+import { openSheet, createSheetAction, field, submitOnReturn } from "../../shared/sheet.js";
 import { uuid } from "../../shared/ids.js";
 import { orderSubjects } from "../../shared/order-controls.js";
 
@@ -184,6 +184,7 @@ export function createSubjectsFeature({ store, act, banner, reorderButtons, edit
         }
         return submit("update_subject", { subject_uid: subject.uid, name: name.value.trim(), color: color.value(), notes: notes.value });
       };
+      submitOnReturn(name, save);
       content.append(save);
       if (!subject.is_archived) {
         const add = el("button", "secondary wide", "Add time, ending now");
@@ -251,6 +252,7 @@ export function createSubjectsFeature({ store, act, banner, reorderButtons, edit
         }
         return submit("add_subject", { name: title, color: colour.value(), notes: "" }, { uid: uuid() });
       };
+      submitOnReturn(name, save);
       content.append(save);
     });
   }

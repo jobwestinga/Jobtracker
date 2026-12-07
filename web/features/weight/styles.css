@@ -89,7 +89,8 @@ button:disabled { opacity: 0.55; cursor: default; }
   .weight-chosen-row output { font-size: 1.4375rem; }
   .weight-chosen-row .primary { min-width: 110px; }
   .weight-plot-toolbar h2 { font-size: 0.875rem; }
-  .weight-plot-toolbar select { max-width: 100px; font-size: 0.875rem; }
+  /* iOS zooms the page into any field under 16 px when it is tapped. */
+  .weight-plot-toolbar select { max-width: 100px; font-size: 1rem; }
 }
 
 @media (max-width: 24rem) {

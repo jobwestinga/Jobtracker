@@ -71,6 +71,17 @@ export function createSheetAction(content, { act, onError = () => {} }) {
 }
 
 let fieldId = 0;
+/** Return in a one-line field presses the sheet's button, as in a form, and
+ * the iPhone keyboard labels its Return key to match. */
+export function submitOnReturn(input, button, hint = "done") {
+  input.enterKeyHint = hint;
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.shiftKey) return;
+    event.preventDefault();
+    button.click();
+  });
+}
+
 export function field(parent, label, input) {
   const wrap = el("div", "field");
   input.id ||= `field-${++fieldId}`;

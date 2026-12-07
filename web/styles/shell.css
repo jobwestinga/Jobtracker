@@ -18,6 +18,8 @@ html, body {
 .setup h1 { margin: 0; font-size: 1.75rem; }
 
 .setup label { font-size: .8125rem; color: var(--dim); margin-top: 8px; }
+/* The browser's default link blue is unreadable on this background (2.1:1). */
+.setup a { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
 
 .topbar {
   flex: 0 0 auto; z-index: 5;
