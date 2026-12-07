@@ -112,10 +112,14 @@ public struct RGBA: Equatable, Hashable {
         return result
     }
 
-    /// Same rule as `styles._contrast_text`.
+    /// Text on this colour: white while it keeps WCAG 3:1 contrast, otherwise
+    /// dark. The older luma threshold (still used by the Qt fallback's
+    /// `styles._contrast_text`) gave the OLED Midnight accent white text at
+    /// 2.1:1; dark text there reaches 8.8:1. Themes with white at 3:1 or more
+    /// keep their current look.
     public var contrastText: RGBA {
-        let lum = (0.299 * r + 0.587 * g + 0.114 * b)
-        return lum > 0.62 ? RGBA(hex: "#0B1120") : RGBA(hex: "#FFFFFF")
+        let white = RGBA(hex: "#FFFFFF")
+        return contrast(with: white) >= 3 ? white : RGBA(hex: "#0B1120")
     }
 }
 

@@ -241,4 +241,19 @@ struct SubjectColourTests: CheckSuite {
         let sky = RGBA(hex: "#38BDF8")
         expect(sky.readable(on: background, toward: text) == sky, "a legible colour is kept exactly")
     }
+
+    func accentAndSwatchTextKeepsContrast() {
+        let tokens = DesignTokens.shared
+        for choice in tokens.themes {
+            let accent = Theme(fx: choice.fx, palette: choice.palette).accent
+            expect(accent.contrastText.contrast(with: accent) >= 3, "\(choice.name) accent text reaches 3:1")
+        }
+        for hex in tokens.roles.subjectColors {
+            let colour = RGBA(hex: hex)
+            expect(colour.contrastText.contrast(with: colour) >= 3, "swatch checkmark on \(hex) reaches 3:1")
+        }
+        let oled = tokens.themes.first { $0.name == "OLED Midnight" }!
+        expect(Theme(fx: oled.fx, palette: oled.palette).accent.contrastText == RGBA(hex: "#0B1120"), "OLED Midnight accent takes dark text")
+        expect(RGBA(hex: "#3B82F6").contrastText == RGBA(hex: "#FFFFFF"), "white stays wherever it already reaches 3:1")
+    }
 }

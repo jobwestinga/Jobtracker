@@ -130,7 +130,8 @@ struct SessionPanel: View {
                     Button(moveLabel(seconds)) { Task { @MainActor in await model.shift(seconds) } }
                         .actionStyle(.secondary, compact: true, fill: true)
                         .disabled(!canAct)
-                        .help("Move this session \(seconds < 0 ? "back" : "forward") \(abs(seconds) == 86400 ? "1 day" : "\(abs(seconds) / 60) minutes")")
+                        .help("Move this session \(seconds < 0 ? "back" : "forward") \(spokenAmount(seconds))")
+                        .accessibilityLabel("Move \(seconds < 0 ? "back" : "forward") \(spokenAmount(seconds))")
                 }
             }
             FieldLabel("Change duration of selected session")
@@ -140,14 +141,17 @@ struct SessionPanel: View {
                         .actionStyle(.secondary, compact: true, fill: true)
                         .disabled(!canAct)
                         .help("Keep the start time and change the end by \(seconds / 60) minutes")
+                        .accessibilityLabel("\(seconds < 0 ? "Shorten" : "Lengthen") by \(spokenAmount(seconds))")
                 }
             }
             HStack(spacing: 6) {
                 Button("\u{29C9} Duplicate to Today") { Task { @MainActor in await model.duplicate(to: "today") } }
                     .actionStyle(.secondary, compact: true).disabled(!canAct)
+                    .accessibilityLabel("Duplicate to today")
                 Button("\u{29C9} +1 Day") { Task { @MainActor in await model.duplicate(to: "next_day") } }
                     .actionStyle(.secondary, compact: true).disabled(!canAct)
                     .help("Copy this session to the next day at the same clock time")
+                    .accessibilityLabel("Duplicate to the next day")
                 Spacer()
             }
         }
@@ -209,6 +213,11 @@ struct SessionPanel: View {
     private func moveLabel(_ seconds: Int) -> String {
         let sign = seconds < 0 ? "\u{2212}" : "+"
         return sign + DurationText.preset(minutes: abs(seconds) / 60)
+    }
+
+    /// Words for VoiceOver and tooltips; the compact "−15m" is read as punctuation.
+    private func spokenAmount(_ seconds: Int) -> String {
+        abs(seconds) == 86400 ? "1 day" : "\(abs(seconds) / 60) minutes"
     }
 
     // MARK: keep/discard prompt

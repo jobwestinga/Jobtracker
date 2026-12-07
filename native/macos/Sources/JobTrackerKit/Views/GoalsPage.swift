@@ -105,6 +105,8 @@ struct GoalCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(number.map { "Goal \($0): " } ?? "")\(goal.name)")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { store.open(goal) }
     }
 }
 

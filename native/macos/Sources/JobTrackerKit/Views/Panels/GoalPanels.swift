@@ -128,6 +128,7 @@ struct GoalFormPanel: View {
                     HStack {
                         TextField("Milestone title \u{2026}", text: $entry.title).textFieldStyle(FieldStyle())
                         Button("Remove") { model.removeMilestone(entry.id) }.actionStyle(.quiet, compact: true)
+                            .accessibilityLabel("Remove milestone \((model.milestones.firstIndex { $0.id == entry.id } ?? 0) + 1)")
                     }
                     TextField("Milestone description (optional) \u{2026}", text: $entry.note).textFieldStyle(FieldStyle())
                 }
@@ -172,10 +173,14 @@ struct TemplatesPanel: View {
                             .font(TypeRole.caption.font).foregroundColor(theme.textSecondary.color)
                     }
                     Spacer()
+                    // Repeated per row, so VoiceOver names the template.
                     Button("Edit") { model.edit(template) }.actionStyle(.quiet, compact: true)
+                        .accessibilityLabel("Edit \(template.title)")
                     Button(template.active ? "Disable" : "Enable") { Task { @MainActor in await model.setActive(template, !template.active) } }
                         .actionStyle(.quiet, compact: true)
+                        .accessibilityLabel("\(template.active ? "Disable" : "Enable") \(template.title)")
                     Button("Delete") { model.requestDelete(template) }.actionStyle(.quiet, compact: true)
+                        .accessibilityLabel("Delete \(template.title)")
                 }
                 .padding(10)
                 .card(radius: Radius.control, dimmed: !template.active)
@@ -227,6 +232,7 @@ struct TemplateEditorPanel: View {
                 HStack {
                     TextField("Milestone title \u{2026}", text: $entry.title).textFieldStyle(FieldStyle())
                     Button("Remove") { model.milestones.removeAll { $0.id == entry.id } }.actionStyle(.quiet, compact: true)
+                        .accessibilityLabel("Remove milestone \((model.milestones.firstIndex { $0.id == entry.id } ?? 0) + 1)")
                 }
             }
             InlineMessage(text: model.error)

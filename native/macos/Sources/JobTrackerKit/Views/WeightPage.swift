@@ -25,6 +25,7 @@ struct WeightPage: View {
                             }
                             .menuStyle(.borderlessButton).fixedSize()
                             .help("Weight display settings")
+                            .accessibilityLabel("Weight display settings")
                         }
                         entryCard(compact: compact)
                         chartCard(fullscreen: false).frame(height: 360)
@@ -80,6 +81,7 @@ struct WeightPage: View {
             }
             HStack(spacing: 4) {
                 Button("\u{2039}") { store.shiftRange(-7) }.buttonStyle(TileStyle(selected: false, compact: compact, narrow: true)).help("Lower kilogram range")
+                    .accessibilityLabel("Lower kilogram range")
                 ForEach(0..<7, id: \.self) { offset in
                     let value = store.firstWhole + offset
                     Button("\(value)") { store.selectWhole(value) }
@@ -87,6 +89,7 @@ struct WeightPage: View {
                         .accessibilityLabel("\(value) kilograms")
                 }
                 Button("\u{203A}") { store.shiftRange(7) }.buttonStyle(TileStyle(selected: false, compact: compact, narrow: true)).help("Higher kilogram range")
+                    .accessibilityLabel("Higher kilogram range")
             }
             HStack(spacing: 4) {
                 ForEach(0..<10, id: \.self) { decimal in
@@ -183,7 +186,8 @@ struct WeightPage: View {
                         .onTapGesture(count: 2) { store.edit(row.uid) }
                         .onTapGesture { store.selectedHistoryUid = row.uid }
                         .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(store.selectedHistoryUid == row.uid ? .isSelected : [])
+                        .accessibilityAddTraits(store.selectedHistoryUid == row.uid ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityAction { store.selectedHistoryUid = row.uid }
                     }
                 }
             }

@@ -192,14 +192,21 @@ struct SubjectCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .layoutPriority(1)
             HStack(spacing: 6) {
+                // Each card repeats these titles, so VoiceOver names the subject.
                 if subject.archived {
                     Button("Unarchive") { Task { @MainActor in await store.unarchive(subject) } }.actionStyle(.quiet, compact: true)
+                        .accessibilityLabel("Unarchive \(subject.name)")
                     Button("Sessions") { store.openSessions(for: subject) }.actionStyle(.quiet, compact: true)
+                        .accessibilityLabel("Sessions for \(subject.name)")
                     Button("Delete") { Task { @MainActor in await store.requestDelete(subject) } }.actionStyle(.quiet, compact: true)
+                        .accessibilityLabel("Delete \(subject.name)")
                 } else {
                     Button("Edit") { store.openEditor(for: subject) }.actionStyle(.quiet, compact: true)
+                        .accessibilityLabel("Edit \(subject.name)")
                     Button("Sessions") { store.openSessions(for: subject) }.actionStyle(.quiet, compact: true)
+                        .accessibilityLabel("Sessions for \(subject.name)")
                     Button("Archive") { Task { @MainActor in await store.archive(subject) } }.actionStyle(.quiet, compact: true)
+                        .accessibilityLabel("Archive \(subject.name)")
                 }
             }
             .fixedSize()
@@ -226,6 +233,10 @@ struct SubjectCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(subject.name), \((subject.totalSeconds ?? 0) > 0 ? "tracked \(DurationText.tracked(subject.totalSeconds ?? 0))" : "no time tracked")\(isActive ? ", tracking now" : "")")
+        // The card itself is the start/switch target, so it is a button with
+        // the tap as its default action, as well as the named action.
+        .accessibilityAddTraits(subject.archived ? [] : .isButton)
+        .accessibilityAction { if !subject.archived { Task { @MainActor in await store.activate(subject) } } }
         .accessibilityAction(named: isActive ? "Tracking" : "Start or switch tracking") {
             if !subject.archived { Task { @MainActor in await store.activate(subject) } }
         }

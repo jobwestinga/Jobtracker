@@ -21,7 +21,9 @@ public struct ActionButtonStyle: ButtonStyle {
     }
 
     public func makeBody(configuration: Configuration) -> some View {
+        // Selected buttons act as a segmented choice; say so, not just by colour.
         ActionBody(configuration: configuration, role: selected ? .primary : role, compact: compact, fill: fill, theme: theme, enabled: enabled)
+            .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private struct ActionBody: View {
