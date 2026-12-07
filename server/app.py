@@ -62,9 +62,34 @@ async def lifespan(app: FastAPI):
         db.connection.close()
 
 
-app = FastAPI(title="JobTracker API", version="1.0.0", lifespan=lifespan)
+# No interactive docs or published schema: the API is private and its only
+# clients ship with it, so these would only describe it to whoever reaches it.
+app = FastAPI(title="JobTracker API", version="1.0.0", lifespan=lifespan,
+              docs_url=None, redoc_url=None, openapi_url=None)
 # Compress large snapshots; small replies stay plain.
 app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+
+# The phone apps load only their own files and talk only to this server. The
+# policy keeps an injected script or a framing page away from the device token.
+# WebKit reports the internal styling of a <select> built through innerHTML as
+# an inline style attribute, so attributes stay allowed; <style> elements,
+# scripts and every network destination remain limited to this server.
+CONTENT_SECURITY_POLICY = "; ".join((
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "style-src-attr 'unsafe-inline'",
+    "img-src 'self'",
+    "connect-src 'self'",
+    "font-src 'self'",
+    "manifest-src 'self'",
+    "worker-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+))
 
 
 @app.middleware("http")
@@ -80,6 +105,10 @@ async def private_data_headers(request, call_next):
         response.headers["Cache-Control"] = "no-cache"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = CONTENT_SECURITY_POLICY
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     return response
 
 

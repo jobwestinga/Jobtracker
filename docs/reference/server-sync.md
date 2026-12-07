@@ -30,6 +30,15 @@ and weight identity cannot diverge between clients.
 - Read routes are owned by [server/routes](../../server/routes/__init__.py).
   `/health` is unauthenticated; data routes require the shared device dependency.
   `/ops` is the only write path. The root static mount is registered **last**.
+- FastAPI's interactive docs and schema (`/docs`, `/redoc`, `/openapi.json`) are
+  off. The phone shell, static assets and API responses served by the middleware
+  carry the `CONTENT_SECURITY_POLICY` in
+  [server/app.py](../../server/app.py) (own files and own server only, no
+  framing), `X-Frame-Options: DENY` and same-origin COOP/CORP. Inline style
+  attributes stay allowed because WebKit reports a `<select>` built through
+  `innerHTML` as one; scripts and `<style>` elements are limited to own files.
+  The full-app browser harness serves the shell under the same policy and fails
+  on any violation. Keep new scripts and styles in their own files.
 - [server/runtime.py](../../server/runtime.py) owns the shared state and lock.
   Routers import that owner, never the app composition module. Compatibility
   aliases in `server.app` retain the same objects for dependency overrides and

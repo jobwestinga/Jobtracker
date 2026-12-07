@@ -27,6 +27,22 @@ const changes = [];
 const sentIds = new Set();
 let currentDay = '2026-10-10';
 const json = (res, payload, status = 200) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(payload)); };
+// Serve the shell under the server's own Content-Security-Policy, read from its
+// single definition, so every flow below would surface a blocked script or style.
+const policySource = fs.readFileSync(path.join(root, 'server/app.py'), 'utf8').match(/CONTENT_SECURITY_POLICY = "; "\.join\(\(([\s\S]*?)\)\)/);
+assert.ok(policySource, 'server/app.py defines CONTENT_SECURITY_POLICY');
+const contentSecurityPolicy = [...policySource[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]).join('; ');
+assert.match(contentSecurityPolicy, /script-src 'self'/);
+const cspViolations = [];
+function reportCspViolations(context) {
+  return Promise.all([
+    context.exposeBinding('reportCspViolation', (_source, detail) => cspViolations.push(detail)),
+    context.addInitScript(() => document.addEventListener('securitypolicyviolation', (event) => {
+      window.reportCspViolation?.(`${event.violatedDirective} ${event.blockedURI} ${event.sourceFile}:${event.lineNumber}`);
+    })),
+  ]);
+}
+const assertNoCspViolations = () => assert.deepEqual(cspViolations, [], 'Content-Security-Policy violations');
 function apply(entry) {
   ops.push(entry);
   if (sentIds.has(entry.op_id)) return { ok: true };
@@ -1186,37 +1202,39 @@ const server = http.createServer(async (req, res) => {
   }
   const file = path.join(root, 'web', url.pathname.endsWith('/') ? url.pathname.slice(1) + 'index.html' : url.pathname.slice(1));
   if (!file.startsWith(path.join(root, 'web')) || !fs.existsSync(file)) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : file.endsWith('.html') ? 'text/html' : file.endsWith('.webmanifest') ? 'application/manifest+json' : file.endsWith('.svg') ? 'image/svg+xml' : 'image/png' });
+  res.writeHead(200, { 'Content-Security-Policy': contentSecurityPolicy, 'Content-Type': file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : file.endsWith('.html') ? 'text/html' : file.endsWith('.webmanifest') ? 'application/manifest+json' : file.endsWith('.svg') ? 'image/svg+xml' : 'image/png' });
   fs.createReadStream(file).pipe(res);
 });
 (async () => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE } : {}) });
+  const createContext = browser.newContext.bind(browser);
+  browser.newContext = async (options) => { const context = await createContext(options); await reportCspViolations(context); return context; };
   if (process.env.JOBTRACKER_BROWSER_SCOPE === 'phone-profiles') {
     await phoneProfileChecks(browser, url);
-    console.log(JSON.stringify({ browserChecks: 'passed', scope: 'phone-profiles', screenshots: output }));
+    assertNoCspViolations(); console.log(JSON.stringify({ browserChecks: 'passed', scope: 'phone-profiles', screenshots: output }));
     await browser.close(); server.close(); return;
   }
   if (process.env.JOBTRACKER_BROWSER_SCOPE === 'icons') {
     await iconChecks(browser, url);
-    console.log(JSON.stringify({ browserChecks: 'passed', scope: 'icons', screenshots: output }));
+    assertNoCspViolations(); console.log(JSON.stringify({ browserChecks: 'passed', scope: 'icons', screenshots: output }));
     await browser.close(); server.close(); return;
   }
   if (process.env.JOBTRACKER_BROWSER_SCOPE === 'offline-shell') {
     weights = [{ uid: 'offline-initial', measured_at: '2026-10-10T09:00:00', weight_kg: 85.4, source: 'scale' }];
     await offlineShellCheck(browser, url);
-    console.log(JSON.stringify({ browserChecks: 'passed', scope: 'offline-shell' }));
+    assertNoCspViolations(); console.log(JSON.stringify({ browserChecks: 'passed', scope: 'offline-shell' }));
     await browser.close(); server.close(); return;
   }
   if (process.env.JOBTRACKER_BROWSER_SCOPE === 'sessions') {
     await sessionEntryChecks(browser, url);
-    console.log(JSON.stringify({ browserChecks: 'passed', scope: 'sessions', screenshots: output }));
+    assertNoCspViolations(); console.log(JSON.stringify({ browserChecks: 'passed', scope: 'sessions', screenshots: output }));
     await browser.close(); server.close(); return;
   }
   if (process.env.JOBTRACKER_BROWSER_SCOPE === 'sync-status') {
     await syncStatusChecks(browser, url);
-    console.log(JSON.stringify({ browserChecks: 'passed', scope: 'sync-status' }));
+    assertNoCspViolations(); console.log(JSON.stringify({ browserChecks: 'passed', scope: 'sync-status' }));
     await browser.close(); server.close(); return;
   }
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -1516,7 +1534,7 @@ const server = http.createServer(async (req, res) => {
   await syncStatusChecks(browser, url);
   await iconChecks(browser, url);
   await phoneProfileChecks(browser, url);
-  console.log(JSON.stringify({ browserChecks: 'passed', viewports: ['390x844', '844x390', '1280x900', '320x740'], tested: ['fractional day-start save once, failed disconnect, pending account-change guard', 'session90m preset,170m chunks, offline/ACK-storage durability and duplicate guard', 'shared session ±1day controls, exact UID/duration and fractional timestamps', 'real service-worker offline launch, CSS/modules, queued save and reconnect', 'cold Weight before slow/failed tracking requests', 'viewport-wide whole/decimal tiles', 'durable save resets online/offline', 'storage failure and removed-target retry', 'fullscreen fallback, rotation, draft and account cleanup', 'agenda live clock and day-scroll preservation', 'calendar session navigation and day response race', 'agenda exact session', 'offline timer reload/replay', 'weight load/save race and double submission', 'timestamp and original precision preservation', 'new draft during save and correct receipts', 'weight graphs all/historic/custom', 'offline weight edit/delete/reload', 'account reset', 'latest/backfill anchor', 'manual date collision and same-day coalescing', 'refresh-stable selection and keyboard navigation', 'persistent entry options', 'calendar midnight rollover', '1060-row tap performance'], pickerPerformance, screenshots: output, requests: hits.length }));
+  assertNoCspViolations(); console.log(JSON.stringify({ browserChecks: 'passed', viewports: ['390x844', '844x390', '1280x900', '320x740'], tested: ['fractional day-start save once, failed disconnect, pending account-change guard', 'session90m preset,170m chunks, offline/ACK-storage durability and duplicate guard', 'shared session ±1day controls, exact UID/duration and fractional timestamps', 'real service-worker offline launch, CSS/modules, queued save and reconnect', 'cold Weight before slow/failed tracking requests', 'viewport-wide whole/decimal tiles', 'durable save resets online/offline', 'storage failure and removed-target retry', 'fullscreen fallback, rotation, draft and account cleanup', 'agenda live clock and day-scroll preservation', 'calendar session navigation and day response race', 'agenda exact session', 'offline timer reload/replay', 'weight load/save race and double submission', 'timestamp and original precision preservation', 'new draft during save and correct receipts', 'weight graphs all/historic/custom', 'offline weight edit/delete/reload', 'account reset', 'latest/backfill anchor', 'manual date collision and same-day coalescing', 'refresh-stable selection and keyboard navigation', 'persistent entry options', 'calendar midnight rollover', '1060-row tap performance'], pickerPerformance, screenshots: output, requests: hits.length }));
   await browser.close(); server.close();
 })().catch(async (err) => {
   console.error(err);

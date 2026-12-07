@@ -229,6 +229,26 @@ def test_private_api_response_headers_prevent_network_cache_storage(world):
         assert response.headers["Referrer-Policy"] == "no-referrer", path
 
 
+def test_phone_shell_and_api_carry_a_strict_content_security_policy(world):
+    for path in ("/", "/phone/weight/", "/phone/jobtracker/", "/app.js", "/api/snapshot"):
+        response = world.http.get(path)
+        assert response.status_code == 200, path
+        policy = dict(part.strip().split(" ", 1) for part in response.headers["Content-Security-Policy"].split(";"))
+        assert policy["script-src"] == "'self'" and policy["style-src"] == "'self'", path
+        assert policy["connect-src"] == "'self'" and policy["frame-ancestors"] == "'none'", path
+        assert policy["object-src"] == "'none'" and policy["base-uri"] == "'none'", path
+        assert response.headers["X-Frame-Options"] == "DENY", path
+        assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin", path
+        assert response.headers["Cross-Origin-Resource-Policy"] == "same-origin", path
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc", "/openapi.json", "/docs/oauth2-redirect"])
+def test_interactive_api_docs_and_schema_are_not_published(world, path):
+    assert world.http.get(path).status_code == 404
+    world.http.headers.pop("Authorization", None)
+    assert world.http.get(path).status_code == 404
+
+
 def test_nonfinite_operation_params_are_refused_before_mutation(world):
     request = json.dumps({"ops": [{"op_id": sync_policy.new_uid(), "op": "add_goal", "params": {"name": "Invalid number", "value": float("nan")}}]})
     response = world.http.post("/ops", content=request, headers={"Content-Type": "application/json"})
