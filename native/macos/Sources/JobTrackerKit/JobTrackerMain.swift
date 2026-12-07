@@ -175,6 +175,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         main.addItem(editItem)
         let edit = NSMenu(title: "Edit")
         edit.addItem(withTitle: "Undo", action: #selector(undoAction(_:)), keyEquivalent: "z").target = self
+        let redo = edit.addItem(withTitle: "Redo", action: #selector(redoAction(_:)), keyEquivalent: "z")
+        redo.keyEquivalentModifierMask = [.command, .shift]
+        redo.target = self
         edit.addItem(.separator())
         edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
@@ -198,11 +201,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     /// Text fields keep their own text undo; elsewhere Cmd+Z reverses the one
     /// recorded app action, like the Qt window.
     @objc private func undoAction(_ sender: Any?) {
-        if let editor = window.firstResponder as? NSTextView, editor.undoManager?.canUndo == true {
-            editor.undoManager?.undo()
+        if let undo = textUndoManager, undo.canUndo {
+            undo.undo()
             return
         }
-        guard model.panels.isEmpty || model.topPanel.map({ if case .goal = $0.kind { return true }; return false }) == true else { return }
+        guard appUndoAllowed else { return }
         Task { @MainActor in await model.performUndo() }
+    }
+
+    /// Redo exists for text typing only: the app keeps one undo step and
+    /// deliberately has no redo, so outside a text field this stays disabled.
+    @objc private func redoAction(_ sender: Any?) {
+        if let undo = textUndoManager, undo.canRedo { undo.redo() }
+    }
+
+    private var textUndoManager: UndoManager? { (window?.firstResponder as? NSTextView)?.undoManager }
+
+    /// The app undo applies with no panel open, or over a goal panel.
+    private var appUndoAllowed: Bool {
+        model.panels.isEmpty || model.topPanel.map({ if case .goal = $0.kind { return true }; return false }) == true
+    }
+}
+
+/// Edit menu titles say what Cmd+Z and Shift+Cmd+Z will do, and are disabled
+/// when they would do nothing, instead of a silent always-enabled Undo.
+extension AppDelegate: NSMenuItemValidation {
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        switch item.action {
+        case #selector(undoAction(_:)):
+            if let undo = textUndoManager, undo.canUndo {
+                item.title = undo.undoMenuItemTitle
+                return true
+            }
+            // Undo labels name the reversal itself, e.g. "Unarchive Reading".
+            guard appUndoAllowed, let label = model.undoLabel else { item.title = "Undo"; return false }
+            item.title = "Undo: \(label)"
+            return true
+        case #selector(redoAction(_:)):
+            let undo = textUndoManager
+            item.title = undo?.canRedo == true ? undo!.redoMenuItemTitle : "Redo"
+            return undo?.canRedo == true
+        default:
+            return true
+        }
     }
 }

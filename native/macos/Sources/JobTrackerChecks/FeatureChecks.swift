@@ -358,7 +358,7 @@ struct FeatureStateTests: CheckSuite {
         expect(key("\u{F703}", code: 124) && key("\u{F703}", code: 124) && app.page == .graphs, "Right twice to Graphs")
         expect(key("\u{F701}", code: 125) && app.graphs.mode == "agenda", "Down selects Agenda")
         expect(key("m", code: 46) && app.graphs.rangePreset == "months", "M selects Months")
-        expect(key("3", code: 20) && app.panels.isEmpty, "digits ignored outside Goals")
+        expect(!key("3", code: 20) && app.panels.isEmpty, "digits pass through outside Goals")
         app.select(.goals)
         live.settle(0.5)
         expect(key("1", code: 18), "digit consumed on Goals")
@@ -367,6 +367,16 @@ struct FeatureStateTests: CheckSuite {
         expect(detail.goal.uid == app.goals.goals[0].uid)
         expect(key("\u{F703}", code: 124) == false && app.page == .goals, "arrows belong to the panel")
         expect(key("\u{1B}", code: 53) && app.panels.isEmpty, "Escape closes the panel")
+
+        // The Weight date field is an NSDatePicker: its digits and arrows edit the date.
+        app.select(.weight)
+        let picker = NSDatePicker()
+        window.contentView?.addSubview(picker)
+        expect(window.makeFirstResponder(picker), "date field focused")
+        expect(!key("1", code: 18) && !key("\u{F702}", code: 123) && !key("\u{F703}", code: 124), "date field keeps digits and arrows")
+        expect(app.page == .weight && app.panels.isEmpty, "date typing neither changes page nor opens a goal")
+        window.makeFirstResponder(nil)
+        expect(key("\u{F702}", code: 123) && app.page == .graphs, "arrows change pages again once the field lets go")
     }
 
     func weightEditsKeepImportedPrecisionAndDailyIdentity() {

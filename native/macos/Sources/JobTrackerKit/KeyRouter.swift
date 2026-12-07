@@ -2,13 +2,14 @@ import AppKit
 
 /// Window-level keys with the Qt window's ownership rules.
 ///
-/// * Text input keeps its keys (digits, arrows, letters).
+/// * Text input keeps its keys (digits, arrows, letters), date fields included.
 /// * Escape closes the innermost panel, then weight fullscreen, then the
 ///   Completed/Archived views.
 /// * With a panel open, only the topmost goal panel receives digits (toggling
 ///   its numbered milestones once per press); nothing below a panel reacts.
 /// * Without a panel: Left/Right change pages, Up/Down choose the graph mode
 ///   and W/M/Y/A the graph range on Graphs, digits open goals on Goals.
+///   Digits elsewhere pass through untouched.
 /// * Held keys never repeat these actions.
 final class KeyRouter {
     private weak var model: AppModel?
@@ -26,9 +27,19 @@ final class KeyRouter {
 
     deinit { if let monitor { NSEvent.removeMonitor(monitor) } }
 
-    private var textInputFocused: Bool {
-        guard let responder = window?.firstResponder else { return false }
-        return responder is NSTextView || responder is NSTextField
+    private var textInputFocused: Bool { Self.isTextInput(window?.firstResponder) }
+
+    /// Text fields, their field editors (`NSText`) and date fields keep their
+    /// keys. SwiftUI's field-style `DatePicker` is an `NSDatePicker`, which is
+    /// neither of the other two, so typing a weight date used to lose its
+    /// digits and Left/Right changed the page instead of the date part.
+    static func isTextInput(_ responder: NSResponder?) -> Bool {
+        var view = responder as? NSView
+        while let current = view {
+            if current is NSText || current is NSTextField || current is NSDatePicker { return true }
+            view = current.superview
+        }
+        return false
     }
 
     /// Returns true when the event was consumed.
@@ -76,8 +87,8 @@ final class KeyRouter {
         default:
             break
         }
-        if let digit {
-            if !event.isARepeat && model.page == .goals { model.goals.openByNumber(digit) }
+        if let digit, model.page == .goals {
+            if !event.isARepeat { model.goals.openByNumber(digit) }
             return true
         }
         if model.page == .graphs, let preset = ["w": "weeks", "m": "months", "y": "year", "a": "all"][key] {

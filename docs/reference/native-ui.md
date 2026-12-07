@@ -22,6 +22,9 @@ contiguous so short sessions remain visible, with coloured magnitude-scaled
 totals. Weight retains explicit whole and decimal tiles, blue/red changes,
 fullscreen, and small dots for dense history.
 
+On the Mac, text and date fields keep their own digits and arrows, and digits
+act only on Goals or a goal panel.
+
 The remaining sections document the retained Qt fallback.
 
 ## Dialogs are inline, never native windows (macOS constraint)
