@@ -9,3 +9,19 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 server.env
+# The phone app is served without a token, so exports, backups, databases and
+# logs saved into the working tree by accident must never ship. The shipped tree
+# has no files of these kinds.
+*.json
+*.csv
+*.tsv
+*.xls
+*.xlsx
+*.zip
+*.log
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+.env
+.env.*
