@@ -51,6 +51,14 @@ and weight identity cannot diverge between clients.
   `op_id`. The result is stored against that id and replayed on a repeat, so a
   retry after a dropped connection cannot double-insert. Never add a write path
   that bypasses `apply_op`.
+- **`/ops` checks the token before it reads the body**, then streams it and
+  answers 413 above `MAX_OPS_BYTES` (8 MiB; a full backup restore is about
+  1.2 MB). Keep the batch out of the route signature: a body parameter makes
+  FastAPI read and parse everything before any dependency runs.
+- **Plot windows are capped** at `MAX_PLOT_DAYS` (a century) because every day
+  is built under the global lock. An explicit longer range is a 400. All time
+  still includes history older than ten years and keeps only the most recent
+  century when a session is dated further back.
 - **A batch stops at the first failure** and reports `failed_index`. Do not make
   it skip and continue: an ordered outbox that lets later writes jump a failed
   one is exactly how a queue corrupts state.

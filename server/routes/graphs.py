@@ -13,6 +13,12 @@ from ..runtime import _lock, svc
 
 router = APIRouter()
 
+# Every day of a plot window is built under the global lock, so a window of
+# millennia would hold up every device for seconds and take gigabytes. A century
+# keeps all real history (all time must include sessions older than ten years)
+# and costs about 0.1 s.
+MAX_PLOT_DAYS = 36_600
+
 
 @router.get("/api/graphs/breakdown")
 def api_breakdown(
@@ -41,6 +47,12 @@ def api_breakdown(
                     start = timeutils.logical_day(earliest, day_start)
                     break
             end = service.graph_end_day(day_start)
+        first, last = service._resolve_logical_window(service.get_day_start(), days, start, end, grouping)
+        if (last - first).days >= MAX_PLOT_DAYS:
+            if start_date and end_date and not all_time:
+                raise HTTPException(status_code=400, detail="Plots cover up to a century. Choose a shorter range.")
+            # All time reaching back past a century, or a session planned far ahead: keep the most recent century.
+            start, end = last - timedelta(days=MAX_PLOT_DAYS - 1), last
         buckets = service.get_subject_breakdown(
             grouping=grouping, days=days, start_date=start, end_date=end
         )

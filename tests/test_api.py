@@ -457,6 +457,29 @@ def test_breakdown_refuses_a_bucket_size_it_does_not_know(api):
     assert api.get("/api/graphs/breakdown?grouping=hourly").status_code == 422
 
 
+def test_breakdown_refuses_plot_windows_of_millennia_but_serves_long_history(api):
+    huge = api.get("/api/graphs/breakdown?grouping=monthly&start_date=0001-01-01&end_date=9999-12-31")
+    assert huge.status_code == 400
+    assert "century" in huge.json()["detail"]
+    decades = api.get("/api/graphs/breakdown?grouping=monthly&start_date=1990-01-01&end_date=2025-12-31")
+    assert decades.status_code == 200
+    assert len(decades.json()["buckets"]) == 36 * 12
+
+
+def test_all_time_plot_keeps_the_last_century_when_a_session_is_dated_far_back(api):
+    subject = api.post("/ops", json={"ops": [{"op_id": "a" * 16, "op": "add_subject", "params": {"name": "Odd"}}]}).json()
+    uid = subject["applied"][0]["result"]["subject"]["uid"]
+    for op_id, start in (("b" * 16, "0001-01-01T10:00:00"), ("c" * 16, "2010-01-01T10:00:00")):
+        response = api.post("/ops", json={"ops": [{"op_id": op_id, "op": "add_session", "params": {
+            "subject_uid": uid, "start_time": start, "end_time": start.replace("T10", "T11")}}]})
+        assert response.status_code == 200, response.text
+    body = api.get("/api/graphs/breakdown?all_time=true&grouping=monthly").json()
+    assert sum(row["total_seconds"] for row in body["buckets"]) == 3600
+    # About a century of months, not two millennia of them.
+    assert body["buckets"][0]["date"] > "1920-01-01"
+    assert len(body["buckets"]) < 1250
+
+
 def test_a_month_can_be_shown_day_by_day(api):
     """The phone's Month+Days combination, end to end."""
     subject_uid = make_subject(api)

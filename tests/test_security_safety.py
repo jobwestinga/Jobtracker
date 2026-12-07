@@ -249,6 +249,62 @@ def test_interactive_api_docs_and_schema_are_not_published(world, path):
     assert world.http.get(path).status_code == 404
 
 
+def _post_ops_raw(headers, chunks):
+    """Call the app directly and record how much of the body it asked for."""
+    import asyncio
+
+    pending, consumed, sent = list(chunks), [], []
+
+    async def receive():
+        if pending:
+            chunk = pending.pop(0)
+            consumed.append(len(chunk))
+            return {"type": "http.request", "body": chunk, "more_body": bool(pending)}
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {
+        "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST",
+        "scheme": "http", "path": "/ops", "raw_path": b"/ops", "query_string": b"", "root_path": "",
+        "headers": [(name.lower().encode(), value.encode()) for name, value in headers.items()],
+        "client": ("127.0.0.1", 50000), "server": ("testserver", 80),
+    }
+    asyncio.run(app_module.app(scope, receive, send))
+    return next(m["status"] for m in sent if m["type"] == "http.response.start"), consumed
+
+
+def test_ops_refuses_a_missing_token_before_reading_the_body(world):
+    megabyte = b"[{}," * (1 << 18)
+    status, consumed = _post_ops_raw({"content-type": "application/json"}, [megabyte] * 3)
+    assert status == 401
+    assert consumed == []
+    world.http.headers.pop("Authorization")
+    assert world.http.post("/ops", content=b"{not json", headers={"content-type": "application/json"}).status_code == 401
+
+
+def test_ops_refuses_bodies_over_the_limit_declared_or_streamed(world):
+    from server.routes.ops import MAX_OPS_BYTES
+
+    authorization = world.http.headers["Authorization"]
+    status, consumed = _post_ops_raw(
+        {"authorization": authorization, "content-type": "application/json",
+         "content-length": str(MAX_OPS_BYTES + 1)},
+        [b"x"],
+    )
+    assert (status, consumed) == (413, [])
+    chunk = b" " * (1 << 20)
+    status, consumed = _post_ops_raw(
+        {"authorization": authorization, "content-type": "application/json"}, [chunk] * 12
+    )
+    assert status == 413
+    assert sum(consumed) <= MAX_OPS_BYTES + len(chunk)
+    response = world.http.post("/ops", content=b"{not json", headers={"content-type": "application/json"})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"][0] == "body"
+
+
 def test_nonfinite_operation_params_are_refused_before_mutation(world):
     request = json.dumps({"ops": [{"op_id": sync_policy.new_uid(), "op": "add_goal", "params": {"name": "Invalid number", "value": float("nan")}}]})
     response = world.http.post("/ops", content=request, headers={"Content-Type": "application/json"})
