@@ -33,6 +33,10 @@ Pure core logic belongs in these owners, rather than in widgets:
   dialog. Only ACTIVE (non-archived) subject colours are passed in.
 - `core/export_bundle.py` — CSV builders + `write_zip()`. JSON stays the only
   restore format; CSVs are read-only. Daily summary respects the logical day.
+  Text cells that start like a formula (`=`, `+`, `-`, `@`, tab, newline) get a
+  leading `'` so Excel and Numbers show them instead of running them.
+  `read_backup_file()` is the one reader for restores and refuses a file or zip
+  member above 64 MB before parsing.
 - `core/auto_backup.py` — rotating JSON safety copies written on every clean
   quit to `DATA_DIR/backups/` (`autobackup_*.json`, newest 10 kept). Only
   `autobackup_*` files are ever pruned; a backup failure must never block

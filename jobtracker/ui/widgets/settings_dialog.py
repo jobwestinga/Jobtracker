@@ -11,9 +11,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import QEvent, QPointF, Qt, QTimer
 from PySide6.QtGui import QPainter, QPalette, QPen, QPolygonF
-import json
 import logging
-import zipfile
 from typing import Optional
 
 from ...services.tracker_service import TrackerService
@@ -450,12 +448,7 @@ class SettingsDialog(InlineDialog):
         if answer != QMessageBox.Yes:
             return
         try:
-            if path.lower().endswith(".zip"):
-                with zipfile.ZipFile(path) as zf:
-                    data = json.loads(zf.read(export_bundle.JSON_FILENAME))
-            else:
-                with open(path, encoding="utf-8") as f:
-                    data = json.load(f)
+            data = export_bundle.read_backup_file(path)
             self._svc.import_data(data)
             # Imported preferences are the new baseline, so closing Settings
             # cannot restore an earlier unsaved preview over the import.

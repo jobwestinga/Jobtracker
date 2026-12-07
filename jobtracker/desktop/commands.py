@@ -912,11 +912,7 @@ def _user_file(params, key: str, suffixes: tuple[str, ...]) -> Path:
 def backup_import(ctx, params):
     path = _user_file(params, "path", (".json", ".zip"))
     try:
-        if path.suffix.lower() == ".zip":
-            with zipfile.ZipFile(path) as bundle:
-                data = json.loads(bundle.read(export_bundle.JSON_FILENAME))
-        else:
-            data = json.loads(path.read_text(encoding="utf-8"))
+        data = export_bundle.read_backup_file(path)
     except (OSError, KeyError, ValueError, zipfile.BadZipFile) as exc:
         raise Invalid(f"The backup could not be read: {exc}") from None
     if not isinstance(data, dict):
