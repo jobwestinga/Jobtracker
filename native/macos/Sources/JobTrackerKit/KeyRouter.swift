@@ -10,7 +10,6 @@ import SwiftUI
 ///   its numbered milestones once per press); nothing below a panel reacts.
 /// * Without a panel: Left/Right change pages, Up/Down choose the graph mode
 ///   and W/M/Y/A the graph range on Graphs, digits open goals on Goals.
-///   Digits elsewhere pass through untouched.
 /// * Held keys never repeat these actions, and key actions never animate.
 final class KeyRouter {
     private weak var model: AppModel?
@@ -97,8 +96,8 @@ final class KeyRouter {
         default:
             break
         }
-        if let digit, model.page == .goals {
-            if !event.isARepeat { instantly { model.goals.openByNumber(digit) } }
+        if let digit {
+            if !event.isARepeat && model.page == .goals { instantly { model.goals.openByNumber(digit) } }
             return true
         }
         if model.page == .graphs, let preset = ["w": "weeks", "m": "months", "y": "year", "a": "all"][key] {

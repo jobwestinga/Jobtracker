@@ -358,7 +358,7 @@ struct FeatureStateTests: CheckSuite {
         expect(key("\u{F703}", code: 124) && key("\u{F703}", code: 124) && app.page == .graphs, "Right twice to Graphs")
         expect(key("\u{F701}", code: 125) && app.graphs.mode == "agenda", "Down selects Agenda")
         expect(key("m", code: 46) && app.graphs.rangePreset == "months", "M selects Months")
-        expect(!key("3", code: 20) && app.panels.isEmpty, "digits pass through outside Goals")
+        expect(key("3", code: 20) && app.panels.isEmpty, "digits ignored outside Goals")
         app.select(.goals)
         live.settle(0.5)
         expect(key("1", code: 18), "digit consumed on Goals")
