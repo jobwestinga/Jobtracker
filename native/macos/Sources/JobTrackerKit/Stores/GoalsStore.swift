@@ -6,7 +6,6 @@ public final class GoalsStore: ObservableObject {
     @Published public private(set) var goals: [GoalDTO] = []
     @Published public private(set) var templates: [TemplateDTO] = []
     @Published public private(set) var showingCompleted = false
-    @Published public var pulseUid: String?
     @Published public private(set) var busy: Set<String> = []
 
     private unowned let app: AppModel
@@ -105,16 +104,11 @@ public final class GoalsStore: ObservableObject {
         }
     }
 
-    /// Digit N: focus the Nth row in current order, pulse it, then open it.
+    /// Digit N opens the Nth row in current order at once. The panel covers
+    /// the card, so a pulse first only delayed the result of the key press.
     public func openByNumber(_ number: Int) {
         guard number >= 1, number <= goals.count else { return }
-        let goal = goals[number - 1]
-        pulseUid = goal.uid
-        let delay = app.reduceMotion ? 0 : 0.14
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            guard let self, self.app.page == .goals, self.app.panels.isEmpty, self.goal(goal.uid) != nil else { return }
-            self.open(goal)
-        }
+        open(goals[number - 1])
     }
 
     public func open(_ goal: GoalDTO) {
@@ -161,8 +155,10 @@ public final class GoalEditorModel: ObservableObject {
         }
     }
 
+    /// `celebrate` is off for digit keys: those toggles are quick and
+    /// repeated, so only a click gets the small check burst.
     @MainActor
-    public func toggle(_ milestone: MilestoneDTO) async {
+    public func toggle(_ milestone: MilestoneDTO, celebrate: Bool = true) async {
         guard !toggling.contains(milestone.uid) else { return }
         toggling.insert(milestone.uid)
         defer { toggling.remove(milestone.uid) }
@@ -170,7 +166,7 @@ public final class GoalEditorModel: ObservableObject {
         let response = await app.mutate("milestone.set_done", ["milestone_uid": .string(milestone.uid), "done": .bool(target)])
         guard response.outcome.succeeded, let result = try? response.result(GoalResult.self) else { return }
         goal = result.goal
-        if target { burstUid = milestone.uid }
+        if target && celebrate { burst(milestone.uid) }
         app.registerUndo(target ? "Uncheck \(milestone.title)" : "Check \(milestone.title)") { [weak self] in
             await self?.app.mutate("milestone.set_done", ["milestone_uid": .string(milestone.uid), "done": .bool(!target)])
         }
@@ -179,7 +175,16 @@ public final class GoalEditorModel: ObservableObject {
     public func toggleNumber(_ number: Int) {
         guard number >= 1, number <= goal.milestones.count else { return }
         let milestone = goal.milestones[number - 1]
-        Task { @MainActor in await toggle(milestone) }
+        Task { @MainActor in await toggle(milestone, celebrate: false) }
+    }
+
+    /// One reset per burst that clears only its own milestone, so a quick
+    /// second check is not cut short by the first one's timer.
+    private func burst(_ uid: String) {
+        burstUid = uid
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            if self?.burstUid == uid { self?.burstUid = nil }
+        }
     }
 
     @MainActor

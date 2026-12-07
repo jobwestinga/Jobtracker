@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// Window-level keys with the Qt window's ownership rules.
 ///
@@ -10,7 +11,7 @@ import AppKit
 /// * Without a panel: Left/Right change pages, Up/Down choose the graph mode
 ///   and W/M/Y/A the graph range on Graphs, digits open goals on Goals.
 ///   Digits elsewhere pass through untouched.
-/// * Held keys never repeat these actions.
+/// * Held keys never repeat these actions, and key actions never animate.
 final class KeyRouter {
     private weak var model: AppModel?
     private weak var window: NSWindow?
@@ -42,6 +43,15 @@ final class KeyRouter {
         return false
     }
 
+    /// Keyboard actions land on the next frame: no fades, pulses or springs.
+    /// `disablesAnimations` also stops `.animation(_:value:)` modifiers from
+    /// adding their own animation back, as ReorderableCards does after a drop.
+    private func instantly(_ action: () -> Void) {
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction, action)
+    }
+
     /// Returns true when the event was consumed.
     func handle(_ event: NSEvent) -> Bool {
         guard let model, let window, event.window === window || event.windowNumber == window.windowNumber else { return false }
@@ -59,7 +69,7 @@ final class KeyRouter {
                 window.makeFirstResponder(nil)
                 return true
             }
-            model.escape()
+            instantly { model.escape() }
             return true
         }
         if textInputFocused { return false }
@@ -67,32 +77,32 @@ final class KeyRouter {
         let digit = Int(key).flatMap { (1...9).contains($0) ? $0 : nil }
         if let top = model.topPanel {
             if (event.keyCode == 125 || event.keyCode == 126), case .sessions(let panel) = top.kind {
-                if !event.isARepeat { panel.selectAdjacent(event.keyCode == 125 ? 1 : -1) }
+                if !event.isARepeat { instantly { panel.selectAdjacent(event.keyCode == 125 ? 1 : -1) } }
                 return true
             }
             guard let digit else { return false }
-            if !event.isARepeat, case .goal(let goalModel) = top.kind { goalModel.toggleNumber(digit) }
+            if !event.isARepeat, case .goal(let goalModel) = top.kind { instantly { goalModel.toggleNumber(digit) } }
             return true
         }
         if case .ready = model.connection {} else { return false }
 
         switch event.keyCode {
         case 123, 124:  // Left, Right
-            if !event.isARepeat { model.navigate(event.keyCode == 123 ? -1 : 1) }
+            if !event.isARepeat { instantly { model.navigate(event.keyCode == 123 ? -1 : 1) } }
             return true
         case 126, 125:  // Up, Down
             guard model.page == .graphs else { return false }
-            if !event.isARepeat { model.graphs.setMode(event.keyCode == 126 ? "bar" : "agenda") }
+            if !event.isARepeat { instantly { model.graphs.setMode(event.keyCode == 126 ? "bar" : "agenda") } }
             return true
         default:
             break
         }
         if let digit, model.page == .goals {
-            if !event.isARepeat { model.goals.openByNumber(digit) }
+            if !event.isARepeat { instantly { model.goals.openByNumber(digit) } }
             return true
         }
         if model.page == .graphs, let preset = ["w": "weeks", "m": "months", "y": "year", "a": "all"][key] {
-            if !event.isARepeat { model.graphs.setRange(preset) }
+            if !event.isARepeat { instantly { model.graphs.setRange(preset) } }
             return true
         }
         return false

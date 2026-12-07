@@ -17,7 +17,6 @@ struct GraphsPage: View {
                     .help("Press Down to switch to Agenda")
                 Button("Graph Settings") { store.openSettings() }
                     .actionStyle(.secondary)
-                    .modifier(PulseModifier(active: store.pulseSettings, reduceMotion: app.reduceMotion) { store.pulseSettings = false })
             }
             Text(subtitle).font(.system(size: 12, weight: .medium)).foregroundColor(theme.textSecondary.color)
             Group {

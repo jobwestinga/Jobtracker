@@ -362,8 +362,7 @@ struct FeatureStateTests: CheckSuite {
         app.select(.goals)
         live.settle(0.5)
         expect(key("1", code: 18), "digit consumed on Goals")
-        live.settle(0.5)
-        guard case .goal(let detail) = app.topPanel?.kind else { expect(false, "digit opened goal"); return }
+        guard case .goal(let detail) = app.topPanel?.kind else { expect(false, "digit opened goal without a delay"); return }
         expect(detail.goal.uid == app.goals.goals[0].uid)
         expect(key("\u{F703}", code: 124) == false && app.page == .goals, "arrows belong to the panel")
         expect(key("\u{1B}", code: 53) && app.panels.isEmpty, "Escape closes the panel")

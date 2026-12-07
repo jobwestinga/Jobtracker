@@ -319,7 +319,8 @@ public struct PageHeader<Trailing: View>: View {
     }
 }
 
-/// Short-lived emphasis for keyboard-triggered actions; off with reduced motion.
+/// Short-lived emphasis after starting or switching a subject; off with
+/// reduced motion. Keyboard shortcuts never pulse: their result is immediate.
 public struct PulseModifier: ViewModifier {
     let active: Bool
     let reduceMotion: Bool

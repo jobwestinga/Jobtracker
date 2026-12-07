@@ -98,7 +98,6 @@ struct GoalCard: View {
         .contentShape(Rectangle())
         .onHover { hovering.value = $0 }
         .onTapGesture { store.open(goal) }
-        .modifier(PulseModifier(active: store.pulseUid == goal.uid, reduceMotion: app.reduceMotion) { store.pulseUid = nil })
         .contextMenu {
             Button("Open Goal") { store.open(goal) }
             Button("Edit Goal") { app.present(.goalForm(GoalFormModel(app: app, goal: goal))) }

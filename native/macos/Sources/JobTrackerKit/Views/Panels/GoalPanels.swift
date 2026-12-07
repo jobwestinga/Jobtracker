@@ -34,9 +34,6 @@ struct GoalDetailPanel: View {
                              burst: model.burstUid == milestone.uid, reduceMotion: app.reduceMotion) {
                     Task { @MainActor in await model.toggle(milestone) }
                 }
-                .onChange(of: model.burstUid) { _ in
-                    if model.burstUid != nil { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.burstUid = nil } }
-                }
                 .onDrag { dragging.value = milestone.uid; return NSItemProvider(object: milestone.uid as NSString) }
                 .onDrop(of: [UTType.text], delegate: ReorderDropDelegate(
                     target: milestone.uid, ordered: goal.milestones.map(\.uid), dragging: $dragging.value,
@@ -77,9 +74,9 @@ struct MilestoneRow: View {
                     if milestone.done { Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).foregroundColor(theme.bgPrimary.color) }
                 }
                 .frame(width: 18, height: 18)
-                .scaleEffect(showsBurst ? 1.25 : 1)
-                .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.5), value: showsBurst)
-                .id(reduceMotion) // Discard a spring already in progress when the preference changes.
+                // A subtle, short scale without overshoot (no spring).
+                .scaleEffect(showsBurst ? 1.15 : 1)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: showsBurst)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(milestone.title).strikethrough(milestone.done).foregroundColor((milestone.done ? theme.textSecondary : theme.textPrimary).color)
                     if !milestone.note.isEmpty { Text(milestone.note).font(TypeRole.caption.font).foregroundColor(theme.textSecondary.color) }
@@ -255,6 +252,11 @@ struct SettingsPanel: View {
             Text(model.selected.description).font(TypeRole.secondary.font).foregroundColor(theme.textSecondary.color)
             Toggle("Reduce motion", isOn: $model.reduceMotion)
                 .help("Pause animated backgrounds and decorative feedback. Timer clocks keep updating.")
+            if app.systemReduceMotion {
+                // The toggle keeps the user's own choice; say why motion stays reduced.
+                Text("macOS Reduce motion is on, so motion stays reduced.")
+                    .font(TypeRole.caption.font).foregroundColor(theme.textSecondary.color)
+            }
             Divider()
             Text("Day starts at").font(TypeRole.section.font)
             HStack {

@@ -25,7 +25,10 @@ public final class AppModel: ObservableObject {
     @Published public var page: Page = .subjects
     @Published public private(set) var theme: Theme = .fallback
     @Published public var previewTheme: Theme?
-    @Published public private(set) var reduceMotion = false
+    /// The user's own Reduce motion setting, as stored by the engine.
+    @Published public private(set) var appReduceMotion = false
+    /// System Settings ▸ Accessibility ▸ Display ▸ Reduce motion, followed live.
+    @Published public private(set) var systemReduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     @Published public private(set) var settings: SettingsDTO?
     @Published public private(set) var timer: TimerDTO = .idle
     @Published public private(set) var timerReceived = Date()
@@ -49,11 +52,15 @@ public final class AppModel: ObservableObject {
     private var undoAction: (() async -> Void)?
     private var noticeWork: DispatchWorkItem?
     private var connectionObserver: Any?
+    private var displayOptionsObserver: NSObjectProtocol?
     private let widgetPublisher: GoalsWidgetPublisher?
     private var pendingWidgetRoute: WidgetRoute?
     private var widgetRouteEpoch = 0
 
     public var effectiveTheme: Theme { previewTheme ?? theme }
+    /// Either switch reduces motion, so turning the in-app setting off never
+    /// overrides the system setting. Every motion decision reads this value.
+    public var reduceMotion: Bool { appReduceMotion || systemReduceMotion }
 
     public init(engine: EngineClient, configuration: EngineConfiguration?, widgetOutput: URL? = nil, widgetKind: String = WidgetChannel.pilot.kind) {
         self.engine = engine
@@ -61,6 +68,14 @@ public final class AppModel: ObservableObject {
         widgetPublisher = widgetOutput.map { GoalsWidgetPublisher(output: $0, kind: widgetKind) }
         engine.onEvent = { [weak self] event in self?.handle(event) }
         connectionObserver = engine.$state.sink { [weak self] state in self?.connection = state }
+        displayOptionsObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.systemReduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        }
+    }
+
+    deinit {
+        if let displayOptionsObserver { NSWorkspace.shared.notificationCenter.removeObserver(displayOptionsObserver) }
     }
 
     // MARK: engine access
@@ -188,7 +203,7 @@ public final class AppModel: ObservableObject {
         guard let settings = try? await call("settings.get", kind: .read).result(SettingsDTO.self) else { return }
         self.settings = settings
         theme = Theme(fx: settings.value("theme_fx", "Glow"), palette: settings.value("theme_palette", "Ocean"))
-        reduceMotion = settings.value("ui_reduce_motion", "0") == "1"
+        appReduceMotion = settings.value("ui_reduce_motion", "0") == "1"
         graphs.adopt(settings: settings)
         weight.adopt(settings: settings)
         if subjects.filter != settings.value("subject_stats_filter", "Total") && !subjects.filterTouched {
@@ -326,7 +341,7 @@ public final class AppModel: ObservableObject {
         if response.outcome.succeeded, let saved = try? response.result(SettingsDTO.self) {
             settings = saved
             theme = Theme(fx: fx, palette: palette)
-            self.reduceMotion = reduceMotion
+            appReduceMotion = reduceMotion
         }
         previewTheme = nil
         return response

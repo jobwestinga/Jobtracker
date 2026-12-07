@@ -8,7 +8,6 @@ public final class GraphsStore: ObservableObject {
     @Published public private(set) var breakdown: BreakdownDTO?
     @Published public private(set) var agenda: AgendaDTO?
     @Published public private(set) var rangePreset = "weeks"
-    @Published public var pulseSettings = false
     @Published public private(set) var loading = false
     @Published public private(set) var moving = false
 
@@ -57,11 +56,11 @@ public final class GraphsStore: ObservableObject {
         }
     }
 
-    /// W/M/Y/A range shortcuts replace a custom range with the preset.
+    /// W/M/Y/A range shortcuts replace a custom range with the preset. The
+    /// redrawn chart and its range label are the feedback; nothing flashes.
     public func setRange(_ preset: String) {
         guard ["weeks", "months", "year", "all"].contains(preset) else { return }
         rangePreset = preset
-        pulseSettings = true
         Task { @MainActor in
             await app.setPreference("graph_range", preset)
             await reload()

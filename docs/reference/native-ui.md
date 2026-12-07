@@ -22,8 +22,11 @@ contiguous so short sessions remain visible, with coloured magnitude-scaled
 totals. Weight retains explicit whole and decimal tiles, blue/red changes,
 fullscreen, and small dots for dense history.
 
-On the Mac, text and date fields keep their own digits and arrows, and digits
-act only on Goals or a goal panel.
+Mac keyboard actions (page arrows, goal digits, graph keys, Escape) take effect
+on the next frame without fades, pulses or delays. Text and date fields keep
+their own digits and arrows, and digits act only on Goals or a goal panel.
+Reduced motion applies when either the in-app setting or the macOS
+Accessibility setting is on; the in-app toggle stores only the user's choice.
 
 The remaining sections document the retained Qt fallback.
 
