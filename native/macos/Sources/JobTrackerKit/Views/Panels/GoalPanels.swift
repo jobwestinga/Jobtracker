@@ -30,7 +30,8 @@ struct GoalDetailPanel: View {
             }
             ForEach(Array(goal.milestones.enumerated()), id: \.element.uid) { index, milestone in
                 MilestoneRow(number: index < 9 ? index + 1 : nil, milestone: milestone,
-                             busy: model.toggling.contains(milestone.uid), burst: model.burstUid == milestone.uid) {
+                             busy: model.toggling.contains(milestone.uid),
+                             burst: model.burstUid == milestone.uid, reduceMotion: app.reduceMotion) {
                     Task { @MainActor in await model.toggle(milestone) }
                 }
                 .onChange(of: model.burstUid) { _ in
@@ -61,8 +62,11 @@ struct MilestoneRow: View {
     let milestone: MilestoneDTO
     let busy: Bool
     let burst: Bool
+    let reduceMotion: Bool
     let toggle: () -> Void
     @Environment(\.theme) private var theme
+
+    private var showsBurst: Bool { burst && !reduceMotion }
 
     var body: some View {
         Button(action: toggle) {
@@ -73,8 +77,9 @@ struct MilestoneRow: View {
                     if milestone.done { Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).foregroundColor(theme.bgPrimary.color) }
                 }
                 .frame(width: 18, height: 18)
-                .scaleEffect(burst ? 1.25 : 1)
-                .animation(.spring(response: 0.25, dampingFraction: 0.5), value: burst)
+                .scaleEffect(showsBurst ? 1.25 : 1)
+                .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.5), value: showsBurst)
+                .id(reduceMotion) // Discard a spring already in progress when the preference changes.
                 VStack(alignment: .leading, spacing: 2) {
                     Text(milestone.title).strikethrough(milestone.done).foregroundColor((milestone.done ? theme.textSecondary : theme.textPrimary).color)
                     if !milestone.note.isEmpty { Text(milestone.note).font(TypeRole.caption.font).foregroundColor(theme.textSecondary.color) }

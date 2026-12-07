@@ -41,8 +41,6 @@ struct PageHost: View {
             case .weight: WeightPage(app: app, store: app.weight)
             }
         }
-        .transition(.opacity)
-        .animation(app.reduceMotion ? nil : .easeOut(duration: 0.13), value: app.page)
     }
 }
 
