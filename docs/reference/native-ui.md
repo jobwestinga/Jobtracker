@@ -56,6 +56,17 @@ expects (`accept/reject/done/result/finished/accepted/rejected`, plus
   existing cards on start/stop instead of rebuilding the list. Rebuilding the
   card list mid-interaction is what trips the fullscreen compositor. Keep both.
 
+## Menu-bar timer
+
+`Views/MenuBarTimer.swift` adds one status item while the app runs (not during
+`JOBTRACKER_NATIVE_CAPTURE`). Idle it shows a timer icon; while tracking, the
+subject's colour dot and elapsed `h:mm`, refreshed every 15 s (no per-second
+redraw). Its menu offers Stop, Resume, Start/Switch to each active subject, and
+Open JobTracker. It calls `SubjectsStore.start/switchTo/stop`, so the engine
+rules are unchanged; a menu choice is deliberate, so Switch has no extra
+confirmation. Closing the window still quits the app, so the item is not a
+background agent.
+
 ## Keyboard shortcuts and the one-step undo
 
 Owned by `ui/controllers/keyboard.py`, through the stable

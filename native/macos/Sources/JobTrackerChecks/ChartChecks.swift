@@ -242,6 +242,14 @@ struct SubjectColourTests: CheckSuite {
         expect(sky.readable(on: background, toward: text) == sky, "a legible colour is kept exactly")
     }
 
+    func menuBarClockShowsHoursAndMinutes() {
+        expect(MenuBarTimer.menuClock(0) == "0:00", "idle-length clock")
+        expect(MenuBarTimer.menuClock(7 * 60 + 59) == "0:07", "seconds are dropped")
+        expect(MenuBarTimer.menuClock(3600 + 5 * 60) == "1:05", "hours and padded minutes")
+        expect(MenuBarTimer.menuClock(26 * 3600) == "26:00", "long sessions keep counting hours")
+        expect(MenuBarTimer.menuClock(-5) == "0:00", "clock never goes negative")
+    }
+
     func accentAndSwatchTextKeepsContrast() {
         let tokens = DesignTokens.shared
         for choice in tokens.themes {

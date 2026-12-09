@@ -38,6 +38,7 @@ let checks: [(String, () throws -> Void)] = [
     ("SessionDraftTests.unchangedEndpointsKeepTheirExactStoredStrings", { try SessionDraftTests().unchangedEndpointsKeepTheirExactStoredStrings() }),
     ("SubjectColourTests.subjectColoursStayLegibleOnTheTimer", { try SubjectColourTests().subjectColoursStayLegibleOnTheTimer() }),
     ("SubjectColourTests.accentAndSwatchTextKeepsContrast", { try SubjectColourTests().accentAndSwatchTextKeepsContrast() }),
+    ("SubjectColourTests.menuBarClockShowsHoursAndMinutes", { try SubjectColourTests().menuBarClockShowsHoursAndMinutes() }),
     ("EngineIntegrationTests.replayedRequestNeverAppliesTwice", { try EngineIntegrationTests().replayedRequestNeverAppliesTwice() }),
     ("EngineIntegrationTests.timedOutRequestsKeepTheirParametersAndBlockNewMutations", { try EngineIntegrationTests().timedOutRequestsKeepTheirParametersAndBlockNewMutations() }),
     ("EngineIntegrationTests.journaledRequestIsReplayedAfterRestart", { try EngineIntegrationTests().journaledRequestIsReplayedAfterRestart() }),

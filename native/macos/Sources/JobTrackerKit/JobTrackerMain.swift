@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var quitApproved = false
     private var appearanceObserver: Any?
     private var capture: CaptureRunner?
+    private var menuBar: MenuBarTimer?
 
     init(model: AppModel) {
         self.model = model
@@ -79,6 +80,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         JobTrackerMain.mark("window-shown")
 
         keyRouter = KeyRouter(model: model, window: window)
+        // Screenshot captures keep the menu bar free of an extra item.
+        if ProcessInfo.processInfo.environment["JOBTRACKER_NATIVE_CAPTURE"] == nil {
+            menuBar = MenuBarTimer(model: model) { [weak self] in
+                self?.window.makeKeyAndOrderFront(nil)
+                NSApp.activate(ignoringOtherApps: true)
+            }
+        }
         if let directory = ProcessInfo.processInfo.environment["JOBTRACKER_NATIVE_CAPTURE"] {
             capture = CaptureRunner(model: model, window: window, directory: URL(fileURLWithPath: directory))
             capture?.start()
