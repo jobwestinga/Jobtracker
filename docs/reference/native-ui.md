@@ -217,6 +217,12 @@ Current conventions:
   running subject's colour for border, tint and elapsed clock. The native clock
   lifts a dark subject colour toward the text colour only as far as needed for
   3:1 contrast (`RGBA.readable`); the phone mixes in 20% of the text colour.
+- Text on a filled accent (primary buttons, the selected sidebar tab, selected
+  weight tiles) uses `Theme.accentFill`. Where white text would sit between 3:1
+  and 4.5:1, the fill is darkened just enough for 4.6:1: Ocean `#3472D8`,
+  Carbon Dark `#4172D1`, Violet Space `#8457EA` (option B of 7 Dec 2026). OLED
+  Midnight and Slate keep their accent and take dark text. Lines, bars and dots
+  keep `accent`. The Qt fallback still uses its older luma rule.
 - Row heights are a deliberate middle ground: subject cards 68px, goal cards
   start at 56px and grow for notes, deadlines or milestones. Card-list rows take
   the viewport width so trailing actions remain reachable in half-screen windows.

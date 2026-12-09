@@ -37,7 +37,7 @@ public struct ActionButtonStyle: ButtonStyle {
 
         var colors: (fill: RGBA, text: RGBA, border: RGBA) {
             switch role {
-            case .primary: return (theme.accent, theme.accent.contrastText, theme.accent)
+            case .primary: return (theme.accentFill, theme.accentFill.contrastText, theme.accentFill)
             case .secondary: return (theme.bgTertiary, theme.textPrimary, theme.border)
             case .quiet: return (theme.bgSecondary.alpha(0), theme.textSecondary, theme.border.alpha(0.85))
             case .destructive: return (theme.accentRed, RGBA(hex: "#FFFFFF"), theme.accentRed)

@@ -121,6 +121,25 @@ public struct RGBA: Equatable, Hashable {
         let white = RGBA(hex: "#FFFFFF")
         return contrast(with: white) >= 3 ? white : RGBA(hex: "#0B1120")
     }
+
+    /// Fill for a surface that carries `contrastText`. Where white text sits
+    /// between 3:1 and 4.5:1 (Ocean 3.7, Carbon Dark 3.2, Violet 4.2), the
+    /// colour is darkened in 1% steps until white reaches 4.6:1, so small
+    /// labels meet WCAG AA. Colours that take dark text, or already pass, are
+    /// unchanged.
+    public var textFill: RGBA {
+        let white = RGBA(hex: "#FFFFFF")
+        let start = contrast(with: white)
+        guard start >= 3, start < 4.5 else { return self }
+        var factor = 1.0
+        while factor > 0.5 {
+            let candidate = RGBA(r: (r * 255 * factor).rounded() / 255, g: (g * 255 * factor).rounded() / 255,
+                                 b: (b * 255 * factor).rounded() / 255, a: a)
+            if candidate.contrast(with: white) >= 4.6 { return candidate }
+            factor -= 0.01
+        }
+        return self
+    }
 }
 
 /// One complete appearance: a palette resolved with an FX style.
@@ -161,6 +180,11 @@ public struct Theme: Equatable {
     public var namedChoice: DesignTokens.ThemeChoice? {
         DesignTokens.shared.themes.first { $0.fx == fxName && $0.palette == paletteName }
     }
+
+    /// Accent as a filled surface with text on it (primary buttons, the
+    /// selected sidebar tab, selected weight tiles). Lines, bars and dots keep
+    /// `accent` itself.
+    public var accentFill: RGBA { accent.textFill }
 
     /// Near-opaque content surface used for panels and chart frames.
     public var panelSurface: RGBA { bgSecondary.alpha(238 / 255) }

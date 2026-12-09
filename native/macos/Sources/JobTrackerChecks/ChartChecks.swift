@@ -255,5 +255,15 @@ struct SubjectColourTests: CheckSuite {
         let oled = tokens.themes.first { $0.name == "OLED Midnight" }!
         expect(Theme(fx: oled.fx, palette: oled.palette).accent.contrastText == RGBA(hex: "#0B1120"), "OLED Midnight accent takes dark text")
         expect(RGBA(hex: "#3B82F6").contrastText == RGBA(hex: "#FFFFFF"), "white stays wherever it already reaches 3:1")
+        for choice in tokens.themes {
+            let fill = Theme(fx: choice.fx, palette: choice.palette).accentFill
+            expect(fill.contrastText.contrast(with: fill) >= 4.5, "\(choice.name) filled accent text reaches 4.5:1")
+        }
+        // Option B of 7 Dec 2026 (N16): white text on a slightly deeper fill.
+        for (palette, hex) in [("Ocean", "#3472D8"), ("Dark", "#4172D1"), ("Violet", "#8457EA")] {
+            expect(Theme(fx: "Clean", palette: palette).accentFill.hexString == hex, "\(palette) accent fill is \(hex)")
+        }
+        expect(Theme(fx: oled.fx, palette: oled.palette).accentFill == Theme(fx: oled.fx, palette: oled.palette).accent,
+               "a dark-text accent keeps its colour")
     }
 }

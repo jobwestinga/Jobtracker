@@ -69,7 +69,7 @@ private struct NavButton: View {
     @StateObject private var hovering = ViewState(false)
 
     var body: some View {
-        let fg = selected ? theme.accent.contrastText : (hovering.value ? theme.textPrimary : theme.textSecondary)
+        let fg = selected ? theme.accentFill.contrastText : (hovering.value ? theme.textPrimary : theme.textSecondary)
         Button(action: action) {
             HStack(spacing: 10) {
                 NavIcon(kind, color: fg.color)
@@ -79,7 +79,7 @@ private struct NavButton: View {
             .padding(.horizontal, 10)
             .frame(height: 38)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(selected ? theme.accent.color : (hovering.value ? theme.bgTertiary.color : .clear)))
+                .fill(selected ? theme.accentFill.color : (hovering.value ? theme.bgTertiary.color : .clear)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

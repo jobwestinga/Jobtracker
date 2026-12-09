@@ -219,9 +219,9 @@ struct TileStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: compact ? 13 : 15, weight: selected ? .bold : .medium).monospacedDigit())
-            .foregroundColor((selected ? theme.accent.contrastText : theme.textPrimary).color)
+            .foregroundColor((selected ? theme.accentFill.contrastText : theme.textPrimary).color)
             .frame(maxWidth: narrow ? 22 : .infinity, minHeight: compact ? 30 : 36)
-            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill((selected ? theme.accent : theme.bgPrimary).color))
+            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill((selected ? theme.accentFill : theme.bgPrimary).color))
             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .strokeBorder((selected ? theme.textPrimary : theme.border).color, lineWidth: selected ? 1.8 : 1))
             .opacity(configuration.isPressed ? 0.8 : 1)
