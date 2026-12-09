@@ -8,6 +8,7 @@ import { createMirror } from "./data/mirror.js";
 import { createSyncStatus } from "./data/sync-status.js";
 import { $ } from "./shared/dom.js";
 import { banner, hideBanner } from "./shared/banner.js";
+import { sharedUndo } from "./shared/undo.js";
 import { bindSheet, closeSheet } from "./shared/sheet.js";
 import { createOrderControls } from "./shared/order-controls.js";
 import { closeFullscreen } from "./shared/fullscreen.js";
@@ -39,14 +40,30 @@ const syncStatus = createSyncStatus({ getToken, pendingCount, onChange: (value) 
 } });
 subscribeOutbox(syncStatus.outbox);
 let sessions;
-const mirror = createMirror({ api, pendingOperations, getDayCache: () => sessions.cache });
+// Deletions behind the Undo toast project like queued writes until sent.
+const heldOperations = [];
+const mirror = createMirror({ api, pendingOperations: () => [...pendingOperations(), ...heldOperations],
+  getDayCache: () => sessions.cache });
+const undo = sharedUndo();
+function holdDelete(label, op, params) {
+  const entry = { op, params };
+  const drop = () => { const i = heldOperations.indexOf(entry); if (i >= 0) heldOperations.splice(i, 1); };
+  const repaint = () => { try { mirror.project(); render(); } catch { /* next refresh repaints */ } };
+  undo.hold({
+    label,
+    apply() { heldOperations.push(entry); repaint(); },
+    revert() { drop(); repaint(); },
+    // act() writes the outbox before the held copy is dropped, so the item never flickers back.
+    commit() { return act(op, params).finally(() => { drop(); repaint(); }); },
+  });
+}
 const { store } = mirror;
 const getView = () => state.view;
 const reorderButtons = createOrderControls({ act, closeSheet });
-sessions = createSessionsFeature({ store, api, act, banner, saveMirror: mirror.save, navigateDay });
+sessions = createSessionsFeature({ store, api, act, banner, saveMirror: mirror.save, navigateDay, undo });
 const subjects = createSubjectsFeature({ store, act, banner, reorderButtons, editSession: sessions.edit, quickAdd: sessions.quickAdd });
-const goals = createGoalsFeature({ store, act, banner, render, getView, reorderButtons });
-const templates = createTemplatesFeature({ store, act, send, banner });
+const goals = createGoalsFeature({ store, act, banner, render, getView, reorderButtons, holdDelete });
+const templates = createTemplatesFeature({ store, act, send, banner, holdDelete });
 const graphs = createGraphsFeature({ store, api, banner, getView, navigateDay, editSession: sessions.edit });
 const settings = createSettingsFeature({ store, act, banner, flush, pendingCount, refresh, clearToken, getSyncStatus: syncStatus.snapshot, profile: PROFILE_ID });
 const features = { today: subjects, goals, sessions, graphs, weight: { render: () => weightFeature.render($("weight-body")) } };

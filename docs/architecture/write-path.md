@@ -6,6 +6,16 @@ Desktop synced writes enter [SyncedTrackerService](../../jobtracker/sync/service
 
 Phone writes enter the [durable outbox](../../web/data/outbox.js). Storage succeeds before a request is sent. Each operation receives a stable `op_id`; only acknowledged IDs are removed, and additions made during a request are preserved. Credential changes cannot silently discard pending edits. [Storage keys](../../web/shared/storage.js) and [credential transitions](../../web/data/credentials.js) retain the existing on-disk formats.
 
+Phone deletes of a goal, recurring goal, session or weighing have no `confirm()`.
+They are held for 6 s behind an Undo toast ([shared/undo.js](../../web/shared/undo.js))
+and enter the outbox only when the time runs out, when another delete replaces
+the held one, or when the app is hidden or left. Undo before then means nothing
+was written, so no restore operation exists or is needed. While held, goal and
+recurring-goal deletes project like queued writes (`heldOperations` in
+[app.js](../../web/app.js)); sessions and weighings are hidden by their own
+features. A held delete is lost only if the app is killed without a hide event,
+which leaves the item in place.
+
 Both clients require acknowledgements to match the submitted ordered prefix;
 malformed or reordered receipts leave that batch intact. Phone transport rejects
 stale error responses as well as successes after a credential change. Setup

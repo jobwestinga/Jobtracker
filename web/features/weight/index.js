@@ -2,12 +2,16 @@ import { el as node } from "../../shared/dom.js";
 import { localDate } from "../../shared/time.js";
 import { STORAGE_KEYS, accountTag } from "../../shared/storage.js";
 import { createFullscreenController } from "../../shared/fullscreen.js";
+import { sharedUndo } from "../../shared/undo.js";
 import { drawWeightChart, WEIGHT_CHART_PALETTES } from "./chart.js";
 import { projectWeightOperation, findWeightMeasurement, withWeightAliases } from "./projection.js";
 import { parseWeight, selectMeasurements, pointsFor, trendFor, trendBetween, trendTangent, tangentLabel, weightTimestamp, weightDayOffset } from "./math.js";
 import { wholeWeightTiles, weightTileAnchor, splitWeightTiles, selectedTileWeight, dailyWeightMoment, manualDateCollision } from "./picker.js";
 
-export function createWeightFeature({ api, send, uuid, getToken, pendingOperations }) {
+export function createWeightFeature({ api, send, uuid, getToken, pendingOperations, undo = sharedUndo() }) {
+  // A deletion waiting behind the Undo toast: shown as deleted, not yet sent.
+  const held = [];
+  const drop = (entry) => { const i = held.indexOf(entry); if (i >= 0) held.splice(i, 1); };
   const CACHE = STORAGE_KEYS.weightCache, PREFS = STORAGE_KEYS.weightPreferences;
   const model = { rows: [], aliases: [], today: "", loaded: false, loading: null, token: null, editing: null,
     limit: 12, version: 0, epoch: 0, mutation: 0, draft: 0, cleanDraft: 0,
@@ -56,7 +60,7 @@ export function createWeightFeature({ api, send, uuid, getToken, pendingOperatio
   }
   const current = (epoch, token) => Boolean(host && model.epoch === epoch && model.token === token && getToken() === token);
   function overlay(rows) {
-    return pendingOperations().reduce(projectWeightOperation, withWeightAliases(rows, model.aliases));
+    return [...pendingOperations(), ...held].reduce(projectWeightOperation, withWeightAliases(rows, model.aliases));
   }
 
   function invalidateWeight() { model.loaded = false; }
@@ -462,33 +466,55 @@ export function createWeightFeature({ api, send, uuid, getToken, pendingOperatio
     field("weight-edit-actions").classList.add("hidden"); field("weight-save").textContent = "Save";
     paintPicker();
   }
-  async function deleteEntry() {
+  function deleteEntry() {
     if (model.saving || model.deleting) return;
     const uid = model.editing;
-    if (!uid || !confirm("Delete this weighing?")) return;
+    if (!uid) return;
+    const entry = { op: "delete_weight", params: { weight_uid: uid } };
     const previous = model.rows;
-    const epoch = model.epoch, token = model.token, draft = model.draft, marker = {};
-    model.deleting = marker; model.mutation++;
-    field("weight-delete").disabled = true;
-    field("weight-save").disabled = true;
-    model.rows = projectWeightOperation(model.rows, { op: "delete_weight", params: { weight_uid: uid } }); model.version++; paint();
+    const epoch = model.epoch, token = model.token;
+    let version;
+    undo.hold({
+      label: "Weighing deleted",
+      apply() {
+        held.push(entry);
+        model.rows = projectWeightOperation(model.rows, entry); model.version++; model.mutation++;
+        version = model.version;
+        cancelEdit(); paint();
+      },
+      revert() {
+        drop(entry);
+        if (!current(epoch, token)) return;
+        model.mutation++;
+        if (model.version === version) { model.rows = previous; model.version++; paint(); }
+        else { model.loaded = false; loadWeight(); }
+        status("Restored.");
+      },
+      commit() { return commitDelete(entry, epoch, token); },
+    });
+  }
+  async function commitDelete(entry, epoch, token) {
+    const marker = {};
+    model.deleting = marker;
+    if (current(epoch, token)) paintPicker();
     try {
-      const outcome = await send("delete_weight", { weight_uid: uid });
+      const outcome = await send(entry.op, entry.params);
+      drop(entry);
       if (!current(epoch, token)) return;
       cache(); model.mutation++;
-      if (draft === model.draft) cancelEdit();
       status(outcome.error ? `Deletion saved on this phone; sync needs attention: ${outcome.error}` :
         outcome.queued ? "Deleted on this phone — will sync when connected." : "Deleted.", Boolean(outcome.error));
       if (!outcome.queued) { model.loaded = false; loadWeight(); }
     } catch (err) {
+      // Nothing was saved: show the weighing again from the server's history.
+      drop(entry);
       if (!current(epoch, token)) return;
-      model.rows = previous; model.version++; model.mutation++; paint(); status(err.message, true);
+      model.mutation++; model.loaded = false; loadWeight(); status(err.message, true);
     } finally {
       if (model.deleting === marker) model.deleting = null;
       if (current(epoch, token)) paintPicker();
     }
   }
-
   function paint() {
     paintPicker();
     const newest = model.rows.at(-1), summary = field("weight-summary");

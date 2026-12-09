@@ -1,8 +1,8 @@
 import { $, el } from "../../shared/dom.js";
-import { openSheet, createSheetAction, field, submitOnReturn } from "../../shared/sheet.js";
+import { openSheet, closeSheet, createSheetAction, field, submitOnReturn } from "../../shared/sheet.js";
 import { uuid } from "../../shared/ids.js";
 
-export function createGoalsFeature({ store, act, banner, render, getView, reorderButtons }) {
+export function createGoalsFeature({ store, act, banner, render, getView, reorderButtons, holdDelete }) {
   const state = { goalsFilter: "active", expandedGoal: null };
   let milestoneIndex = { source: null, map: new Map() };
   const milestoneDrafts = new Map();
@@ -307,8 +307,8 @@ export function createGoalsFeature({ store, act, banner, render, getView, reorde
       const del = el("button", "danger wide", "Delete goal");
       del.onclick = async () => {
         if (!submit.canSubmit()) return;
-        if (!confirm(`Delete "${goal.name}"?`)) return;
-        await submit("delete_goal", { goal_uid: goal.uid });
+        closeSheet();
+        holdDelete(`Deleted "${goal.name}"`, "delete_goal", { goal_uid: goal.uid });
       };
       body.append(del);
     });

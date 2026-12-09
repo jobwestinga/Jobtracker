@@ -1,7 +1,7 @@
 // Fresh shell when reachable, cached shell when offline. Authenticated data is
 // never cached here: the app maintains an explicit mirror and queued edits, so
 // a stale /api/context cannot masquerade as a live timer response.
-const VERSION = "jobtracker-v33";
+const VERSION = "jobtracker-v34";
 const SHELL = [
   "/",
   "/index.html",
@@ -47,6 +47,7 @@ const SHELL = [
   "/features/weight/projection.js",
   "/features/weight/styles.css",
   "/shared/banner.js",
+  "/shared/undo.js",
   "/shared/dom.js",
   "/shared/format.js",
   "/shared/fullscreen.css",

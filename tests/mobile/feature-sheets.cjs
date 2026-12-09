@@ -32,6 +32,18 @@ const server = http.createServer((req, res) => {
     const { createSettingsFeature } = await import('/features/settings/index.js');
     const { createOrderControls } = await import('/shared/order-controls.js');
     const { closeSheet, bindSheet } = await import('/shared/sheet.js');
+    const { createUndo } = await import('/shared/undo.js');
+    // Same contract as app.js holdDelete, with a short timer for the check.
+    window.undo = createUndo({ delay: 300 });
+    window.held = [];
+    const holdDelete = (label, op, params) => {
+      const entry = { op, params };
+      const goalsBefore = store.snapshot.goals;
+      undo.hold({ label,
+        apply() { held.push(entry); store.snapshot.goals = goalsBefore.filter((g) => g.uid !== params.goal_uid); goals.render(); },
+        revert() { held.splice(held.indexOf(entry), 1); store.snapshot.goals = goalsBefore; goals.render(); },
+        commit() { held.splice(held.indexOf(entry), 1); return act(op, params); } });
+    };
     bindSheet();
     window.store = { context: { today: '2026-10-11', day_start: '03:30' }, snapshot: {
       goals: [{ uid: 'g', name: 'Goal', is_completed: 0, is_focused: 0 }, { uid: 'other', name: 'Other', is_completed: 0 }],
@@ -50,7 +62,7 @@ const server = http.createServer((req, res) => {
       return result;
     };
     const reorderButtons = createOrderControls({ act, closeSheet });
-    window.goals = createGoalsFeature({ store, act, banner, render: () => goals.render(), getView: () => 'goals', reorderButtons });
+    window.goals = createGoalsFeature({ store, act, banner, render: () => goals.render(), getView: () => 'goals', reorderButtons, holdDelete });
     window.templates = createTemplatesFeature({ store, act, banner, send: async () => { generated++; return { ok: true }; } });
     window.settings = createSettingsFeature({ store, act, banner, pendingCount: () => pending, refresh: async () => {},
       flush: async () => { flushCalls++; if (window.failFlush) throw Error('acknowledgement storage failed'); return { ok: true, sent: 0 }; },
@@ -82,6 +94,29 @@ const server = http.createServer((req, res) => {
     [...document.querySelectorAll('#sheet button')].find((button) => button.textContent === 'Save changes').click();
   });
   assert.equal((await writes()).length, beforeOrder + 1); assert.equal((await writes()).at(-1).op, 'set_goal_order');
+
+  // Delete goal: no confirm(), the goal hides behind an Undo toast and is
+  // written only once the toast's time runs out (R10, 9 Dec 2026).
+  await page.evaluate(() => { window.confirm = () => { throw Error('confirm() must not be used'); }; });
+  const goalCount = () => page.locator('#goal-list .goal-head').count();
+  const goalsBeforeDelete = await goalCount();
+  await page.getByRole('button', { name: 'Edit Other', exact: true }).click();
+  const beforeDelete = (await writes()).length;
+  await page.getByRole('button', { name: 'Delete goal', exact: true }).click();
+  assert.equal(await visible(), false);
+  assert.equal(await page.locator('#undo-toast').evaluate((n) => n.classList.contains('hidden')), false);
+  assert.equal(await page.locator('.undo-text').textContent(), 'Deleted "Other"');
+  assert.equal(await goalCount(), goalsBeforeDelete - 1);
+  await page.locator('.undo-btn').click();
+  assert.equal(await goalCount(), goalsBeforeDelete, 'Undo brings the goal back');
+  await page.waitForTimeout(450);
+  assert.equal((await writes()).length, beforeDelete, 'an undone delete is never written');
+  await page.getByRole('button', { name: 'Edit Other', exact: true }).click();
+  await page.getByRole('button', { name: 'Delete goal', exact: true }).click();
+  assert.equal((await writes()).length, beforeDelete, 'nothing is written while Undo is offered');
+  await page.waitForFunction((n) => window.writes.length === n + 1, beforeDelete);
+  assert.deepEqual((await writes()).at(-1), { op: 'delete_goal', params: { goal_uid: 'other' }, uid: undefined });
+  await page.evaluate(() => { store.snapshot.goals = store.snapshot.goals.filter((g) => g.uid !== 'other'); goals.render(); window.confirm = () => true; });
 
   // Focus and milestone toggles cannot invert twice before acknowledgment.
   const beforeFocus = (await writes()).length;
@@ -163,6 +198,6 @@ const server = http.createServer((req, res) => {
   assert.equal(await page.locator('#banner').textContent(), 'token removal failed');
   assert.deepEqual(await page.evaluate(() => [localStorage.getItem('jobtracker.token'), localStorage.getItem('jobtracker.mirror')]), ['synthetic-token', 'synthetic-cache']);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ featureChecks: 'passed', covered: ['sheet durability and duplicate controls', 'inline toggle locks', 'milestone draft revisions/reset', 'recurrence validation and malformed imports', 'fractional settings and failure handling'], viewport: '320x740' }));
+  console.log(JSON.stringify({ featureChecks: 'passed', covered: ['sheet durability and duplicate controls', 'goal delete Undo toast', 'inline toggle locks', 'milestone draft revisions/reset', 'recurrence validation and malformed imports', 'fractional settings and failure handling'], viewport: '320x740' }));
   await browser.close(); server.close();
 })().catch((error) => { console.error(error); server.close(); process.exit(1); });

@@ -1503,9 +1503,30 @@ const server = http.createServer(async (req, res) => {
   assert.equal(await page.locator('#weight-status').textContent(), queuedNotice, 'Clear keeps the offline queue notice');
   await page.reload(); await page.locator('[data-view="weight"]').click(); await page.waitForSelector('#weight-history .card');
   assert.match(await page.locator('#weight-history .card').first().textContent(), /80\.9 kg/);
-  page.once('dialog', (dialog)=>dialog.accept());
+  // Delete has no confirm(): the weighing disappears behind an Undo toast and
+  // is written only if Undo is not pressed (R10, 9 Dec 2026).
+  let dialogs = 0; const countDialog = (dialog) => { dialogs++; dialog.dismiss(); }; page.on('dialog', countDialog);
+  const historyCount = await page.locator('#weight-history .card').count();
+  const queuedDeletes = () => page.evaluate(() => JSON.parse(localStorage.getItem('jobtracker.outbox') || '[]').filter((op)=>op.op==='delete_weight').length);
   await page.locator('#weight-history .card').first().click(); await page.locator('#weight-delete').click();
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('jobtracker.outbox') || '[]').some((op)=>op.op==='delete_weight'));
+  await page.waitForSelector('#undo-toast:not(.hidden)');
+  assert.equal(await page.locator('#weight-history .card').count(), historyCount - 1, 'deleted weighing hides at once');
+  assert.equal(await page.locator('.undo-text').textContent(), 'Weighing deleted');
+  const undoBox = await page.locator('.undo-btn').boundingBox();
+  assert.ok(undoBox.height >= 44, 'Undo is a 44px target');
+  await page.waitForTimeout(250); // past the 160 ms entrance
+  await page.screenshot({ path: path.join(output, 'undo-toast.png') });
+  await page.locator('.undo-btn').click();
+  assert.equal(await page.locator('#undo-toast').isHidden(), true);
+  assert.equal(await page.locator('#weight-history .card').count(), historyCount, 'Undo restores the weighing');
+  await page.waitForTimeout(6500);
+  assert.equal(await queuedDeletes(), 0, 'an undone deletion is never written');
+  await page.locator('#weight-history .card').first().click(); await page.locator('#weight-delete').click();
+  await page.waitForSelector('#undo-toast:not(.hidden)');
+  assert.equal(await queuedDeletes(), 0, 'nothing is written while Undo is offered');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('jobtracker.outbox') || '[]').some((op)=>op.op==='delete_weight'), null, { timeout: 9000 });
+  assert.equal(await page.locator('#undo-toast').isHidden(), true);
+  page.off('dialog', countDialog); assert.equal(dialogs, 0, 'no confirm() dialog');
   await page.reload(); await page.locator('[data-view="weight"]').click(); await page.waitForSelector('#weight-history .card');
   assert.equal(await page.locator('#weight-history .card').count(), 2);
   offline = false; await page.locator('#refresh').click();

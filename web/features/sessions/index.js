@@ -1,14 +1,15 @@
 import { $, el, safeColor } from "../../shared/dom.js";
 import { addDays, localIso } from "../../shared/time.js";
 import { hm, clockOf, prettyDay as formatDay } from "../../shared/format.js";
-import { openSheet, createSheetAction, field } from "../../shared/sheet.js";
+import { openSheet, closeSheet, createSheetAction, field } from "../../shared/sheet.js";
+import { sharedUndo } from "../../shared/undo.js";
 import { uuid } from "../../shared/ids.js";
 import { orderSubjects } from "../../shared/order-controls.js";
 import { logicalAgendaNow, dayStartHour } from "../graphs/agenda-time.js";
 import { QUICK_DURATIONS, endingNowRange, manualDurationSeconds } from "./duration.js";
 import { createDurationPicker } from "./duration-picker.js";
 
-export function createSessionsFeature({ store, api, act, banner, saveMirror, navigateDay }) {
+export function createSessionsFeature({ store, api, act, banner, saveMirror, navigateDay, undo = sharedUndo() }) {
   const prettyDay = (iso) => formatDay(iso, store.context?.today);
   const state = { day: null, daySessions: [], dayStatus: "loading", dayCache: {} };
   let dayRequest = 0;
@@ -42,10 +43,29 @@ export function createSessionsFeature({ store, api, act, banner, saveMirror, nav
     }
   }
 
+  // Sessions are not projected locally (the server owns day totals), so a
+  // deletion behind the Undo toast is hidden here until the server confirms.
+  const heldSessions = new Set();
+  function holdSessionDelete(session) {
+    const uid = session.uid;
+    undo.hold({
+      label: "Session deleted",
+      apply() { heldSessions.add(uid); renderSessions(); },
+      revert() { heldSessions.delete(uid); renderSessions(); },
+      commit() {
+        return act("delete_session", { session_uid: uid }).then((outcome) => {
+          // Queued offline: keep it hidden until the day reloads after sync.
+          if (!outcome?.queued) { heldSessions.delete(uid); renderSessions(); }
+        }, () => { heldSessions.delete(uid); renderSessions(); });
+      },
+    });
+  }
+
   function renderSessions() {
     $("day-label").textContent = prettyDay(state.day);
     if (document.activeElement !== $("day-date")) $("day-date").value = state.day || "";
-    const total = state.daySessions.reduce((sum, s) => sum + (s.duration_seconds || 0), 0);
+    const shown = state.daySessions.filter((s) => !heldSessions.has(s.uid));
+    const total = shown.reduce((sum, s) => sum + (s.duration_seconds || 0), 0);
     $("day-total").textContent = total ? `${hm(total)} tracked` : "nothing tracked";
 
     const list = $("session-list");
@@ -56,11 +76,11 @@ export function createSessionsFeature({ store, api, act, banner, saveMirror, nav
         `Could not load this day: ${state.dayError || "no connection"}`));
       return;
     }
-    if (!state.daySessions.length) {
+    if (!shown.length) {
       list.append(el("p", "muted", "No sessions on this day."));
       return;
     }
-    for (const session of state.daySessions) {
+    for (const session of shown) {
       const card = el("div", "card tappable");
       const dot = el("div", "dot");
       dot.style.backgroundColor = safeColor(session.color);
@@ -222,8 +242,8 @@ export function createSessionsFeature({ store, api, act, banner, saveMirror, nav
       const del = el("button", "danger wide", "Delete session");
       del.onclick = async () => {
         if (!content.isConnected || $("sheet").classList.contains("hidden")) return;
-        if (!confirm("Delete this session?")) return;
-        await submit("delete_session", { session_uid: session.uid });
+        closeSheet();
+        holdSessionDelete(session);
       };
       content.append(del);
     });
