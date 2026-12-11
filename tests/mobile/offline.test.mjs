@@ -50,3 +50,15 @@ test('incremental upserts, deletions and shared settings update a mirror without
   assert.equal(updated.weights, undefined);
   assert.equal(snapshot.subjects.length, 1);
 });
+
+test('phone projections reuse session history until the server confirms a change', () => {
+  const sessions = Object.freeze([Object.freeze({ uid: 'recorded', duration_seconds: 900 })]);
+  const base = { ...snapshot, sessions };
+  const operations = [{ op: 'delete_session', params: { session_uid: 'recorded' } }];
+  const pending = projectPending(base, null, operations);
+  assert.equal(pending.snapshot.sessions, sessions);
+  assert.notEqual(pending.snapshot.goals[0], base.goals[0]);
+  const confirmed = applyChanges(base, [{ table: 'sessions', uid: 'recorded', op: 'delete' }]);
+  assert.notEqual(confirmed.sessions, sessions);
+  assert.deepEqual(projectPending(confirmed, null, []).snapshot.sessions, []);
+});

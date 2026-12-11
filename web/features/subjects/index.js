@@ -66,6 +66,7 @@ function colourPicker(content, { initial, used = new Set(), labelId }) {
 
 export function createSubjectsFeature({ store, act, banner, reorderButtons, editSession, quickAdd }) {
   const state = { subjectFilter: "active", tick: null };
+  const totalsByHistory = new WeakMap();
   const subjectsByUid = () => Object.fromEntries((store.snapshot?.subjects || []).map((subject) => [subject.uid, subject]));
 
   function renderToday() {
@@ -96,7 +97,12 @@ export function createSubjectsFeature({ store, act, banner, reorderButtons, edit
     const active = orderSubjects((store.snapshot?.subjects || [])
       .filter((s) => state.subjectFilter === "archived" ? s.is_archived : !s.is_archived));
 
-    const tracked = trackedSeconds(store.snapshot?.sessions || []);
+    const sessions = store.snapshot?.sessions || [];
+    let tracked = totalsByHistory.get(sessions);
+    if (!tracked) {
+      tracked = trackedSeconds(sessions);
+      totalsByHistory.set(sessions, tracked);
+    }
     for (const subject of active) {
       const running = store.active?.subject_uid === subject.uid;
       const card = el("div", `card tappable subject-card${subject.is_archived ? " archived" : ""}${running ? " running" : ""}`);

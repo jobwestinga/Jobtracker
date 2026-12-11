@@ -1,6 +1,7 @@
 // Queued edits are display-only. Server acknowledgements still determine
 // durations, logical days, completion gates and timer ownership.
-const TABLES = ["subjects", "goals", "milestones", "sessions", "templates"];
+const EDITABLE_TABLES = ["subjects", "goals", "milestones", "templates"];
+const TABLES = [...EDITABLE_TABLES, "sessions"];
 const timerFor = (p) => ({ uid: p.uid, session_uid: p.uid, subject_uid: p.subject_uid,
   start_time: p.start_time, elapsed_seconds: 0, timer_origin: new Date(p.start_time).getTime(), pending: true });
 
@@ -77,8 +78,10 @@ export function applyChanges(snapshot, changes, settings = {}) {
 }
 
 export function projectPending(snapshot, active, operations) {
-  const result = { ...snapshot };
-  for (const table of TABLES) result[table] = (snapshot?.[table] || []).map((row) => ({ ...row }));
+  // Session history is read-only in the phone view. Pending timer edits only
+  // affect the active overlay; the feed replaces history when the server confirms.
+  const result = { ...snapshot, sessions: snapshot?.sessions || [] };
+  for (const table of EDITABLE_TABLES) result[table] = (snapshot?.[table] || []).map((row) => ({ ...row }));
   const view = {
     result, timer: active ? { ...active } : null,
     patch(table, uid, values) {
