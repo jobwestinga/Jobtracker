@@ -33,6 +33,10 @@ detail references linked from the engineering rules.
   work into separate commits; stage explicit files/hunks and preserve other work.
   Never push, open a PR, amend or rewrite history unless explicitly requested.
 
+When the user asks to log time through chat, queue proposals using the
+[Suggested entries guide](docs/features/session-suggestions.md). They can review
+and accept the proposals in the Mac Agenda.
+
 Run `python scripts/dev.py check`. Update feature metadata when owners move;
 generated maps are checked from source. Follow the linked runbooks for releases
 and recovery; report validation and material limitations.

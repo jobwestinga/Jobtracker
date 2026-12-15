@@ -45,6 +45,8 @@ public final class AppModel: ObservableObject {
     public private(set) lazy var subjects = SubjectsStore(app: self)
     public private(set) lazy var goals = GoalsStore(app: self)
     public private(set) lazy var graphs = GraphsStore(app: self)
+    lazy var suggestions = SuggestionsStore(app: self, directory: configuration?.supportDirectory
+        .appendingPathComponent("session-suggestions", isDirectory: true))
     public private(set) lazy var weight = WeightStore(app: self)
 
     private var pendingTopics: Set<String> = []
@@ -129,7 +131,10 @@ public final class AppModel: ObservableObject {
             invalidate(topics)
         case .syncStatus(let status):
             sync = status
-        case .lateResolution(let requestId, _, let response):
+        case .lateResolution(let requestId, let command, let response):
+            if command == "session.add" || command.isEmpty {
+                Task { @MainActor in self.suggestions.resolve(requestId, response: response) }
+            }
             weight.resolvePending(requestId, response: response)
             for entry in panels {
                 switch entry.kind {
@@ -168,6 +173,7 @@ public final class AppModel: ObservableObject {
         if !topics.isDisjoint(with: ["settings", "appearance"]) { await loadSettings() }
         if !topics.isDisjoint(with: ["subjects", "timer"]) { await subjects.reload() }
         else if topics.contains("timer") { await loadTimer() }
+        if topics.contains("subjects"), suggestions.loaded { await suggestions.refreshSubjects() }
         if !topics.isDisjoint(with: ["goals", "templates"]) { await goals.reload(includeTemplates: topics.contains("templates")) }
         if !topics.isDisjoint(with: ["goals", "templates"]) { await widgetPublisher?.refresh(using: self) }
         if !topics.isDisjoint(with: ["graphs", "sessions", "subjects", "settings"]) { graphs.markStale(); if page == .graphs { await graphs.reload() } }

@@ -12,15 +12,27 @@ struct GraphsPage: View {
                 Button("Stacked Bar") { store.setMode("bar") }
                     .actionStyle(.secondary, selected: store.mode == "bar", fill: true)
                     .help("Press Up to switch to Stacked Bar")
-                Button("Agenda") { store.setMode("agenda") }
-                    .actionStyle(.secondary, selected: store.mode == "agenda", fill: true)
-                    .help("Press Down to switch to Agenda")
+                Button("Agenda") {
+                    store.showSuggestions = false
+                    store.setMode("agenda")
+                }
+                .actionStyle(.secondary, selected: store.mode == "agenda" && !store.showSuggestions, fill: true)
+                .help("Press Down to switch to Agenda")
+                if store.mode == "agenda" {
+                    Button("Suggested") { store.showSuggestions.toggle() }
+                        .actionStyle(.secondary, selected: store.showSuggestions, fill: true)
+                        .accessibilityAddTraits(store.showSuggestions ? .isSelected : [])
+                }
                 Button("Graph Settings") { store.openSettings() }
                     .actionStyle(.secondary)
             }
-            Text(subtitle).font(.system(size: 12, weight: .medium)).foregroundColor(theme.textSecondary.color)
+            if !store.showSuggestions || store.mode != "agenda" {
+                Text(subtitle).font(.system(size: 12, weight: .medium)).foregroundColor(theme.textSecondary.color)
+            }
             Group {
-                if store.mode == "agenda", let agenda = store.agenda {
+                if store.mode == "agenda" && store.showSuggestions {
+                    SuggestionsView(store: app.suggestions, engineReady: app.engine.isReady)
+                } else if store.mode == "agenda", let agenda = store.agenda {
                     AgendaChartView(data: agenda, onDay: store.openDay, onBlock: store.openBlock, onMove: store.moveBlock, reduceMotion: app.reduceMotion)
                 } else if store.mode == "bar", let breakdown = store.breakdown {
                     BarChartView(data: breakdown, onDay: store.openDay)

@@ -120,6 +120,8 @@ def info_plist(identity: dict, version: str) -> dict:
         "LSMinimumSystemVersion": "12.0",
         "NSHighResolutionCapable": True,
         "NSPrincipalClass": "NSApplication",
+        "NSCalendarsUsageDescription": "JobTracker reads recent events to suggest time entries for your review.",
+        "NSCalendarsFullAccessUsageDescription": "JobTracker reads recent events to suggest time entries for your review.",
         "JTEngineMode": identity["mode"],
         "JTStoreFolder": identity["folder"],
         "JTWidgetChannel": channel,

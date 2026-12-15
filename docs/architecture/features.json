@@ -1164,6 +1164,65 @@
       ]
     },
     {
+      "id": "sessions.suggestions",
+      "title": "Suggested time entries from chat and Calendar",
+      "keywords": [
+        "agenda",
+        "suggested",
+        "calendar",
+        "chat",
+        "dictation",
+        "proposals"
+      ],
+      "entrypoints": [
+        {
+          "path": "native/macos/Sources/JobTrackerKit/Views/GraphsPage.swift"
+        },
+        {
+          "path": "scripts/queue_session_suggestions.py",
+          "symbol": "queue"
+        }
+      ],
+      "rule_owner": {
+        "path": "native/macos/Sources/JobTrackerKit/Stores/SuggestionsStore.swift"
+      },
+      "persistence": [
+        {
+          "path": "native/macos/Sources/JobTrackerKit/Bridge/RequestJournal.swift"
+        }
+      ],
+      "supporting": [
+        {
+          "path": "native/macos/Sources/JobTrackerKit/Views/SuggestionsView.swift"
+        },
+        {
+          "path": "native/macos/Sources/JobTrackerKit/Model/SessionSuggestion.swift"
+        },
+        {
+          "path": "native/macos/Sources/JobTrackerKit/Model/CalendarSuggestions.swift"
+        }
+      ],
+      "guide": "docs/features/session-suggestions.md",
+      "operations": [
+        "add_session"
+      ],
+      "tables": [
+        "sessions"
+      ],
+      "contracts": [
+        "native.local-bridge"
+      ],
+      "routes": [],
+      "tests": [
+        "native/macos/Sources/JobTrackerChecks/SuggestionChecks.swift"
+      ],
+      "related": [
+        "sessions.edit",
+        "graphs.tracking",
+        "native.mac"
+      ]
+    },
+    {
       "id": "native.widget",
       "title": "Mac desktop goals widget",
       "keywords": [

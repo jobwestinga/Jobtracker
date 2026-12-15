@@ -13,6 +13,7 @@ source and synthetic test data. See the [privacy policy](docs/privacy.md).
 - **Track time:** colour-coded subjects, start/stop/switch controls, manual
   entries, immediate session edits, duration adjustments, archive and crash-safe recovery.
   New subjects offer four distinct colour suggestions alongside eight presets.
+  On Mac, review [suggested time entries](docs/features/session-suggestions.md) from chat and Calendar in Agenda.
 - **Manage goals:** descriptions, milestones, recurring templates and weekly
   focus. Goals stay separate from timed subjects.
 - **Record weight:** whole-kilogram and decimal tiles, calendar dates, historical

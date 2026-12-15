@@ -8,6 +8,7 @@ public final class GraphsStore: ObservableObject {
     @Published public private(set) var breakdown: BreakdownDTO?
     @Published public private(set) var agenda: AgendaDTO?
     @Published public private(set) var rangePreset = "weeks"
+    @Published var showSuggestions = false
     @Published public private(set) var loading = false
     @Published public private(set) var moving = false
 
