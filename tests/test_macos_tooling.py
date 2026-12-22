@@ -3,6 +3,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 import json
+import os
 import plistlib
 import sqlite3
 import struct
@@ -416,3 +417,47 @@ def test_a_settling_native_engine_counts_as_running(tmp_path):
 
     assert install_macos.app_running(application, run=runner)
     assert len(seen) == 2 and "MacOS/JobTracker" in seen[0]
+
+
+def _stage(root, name, age_seconds, now):
+    path = root / name
+    (path / "dist").mkdir(parents=True)
+    os.utime(path, (now - age_seconds, now - age_seconds))
+    return path
+
+
+def test_old_native_stages_are_pruned_after_a_build(tmp_path):
+    from scripts import build_native
+
+    now = 2_000_000_000.0
+    current = _stage(tmp_path, "native-current", 0, now)
+    newer, older, oldest = (_stage(tmp_path, f"native-{name}", days * 86400, now)
+                            for name, days in (("a", 1), ("b", 2), ("c", 3)))
+    running = _stage(tmp_path, "native-running", 60, now)
+    other_kind = _stage(tmp_path, "build-old", 9 * 86400, now)
+    (tmp_path / "native-file").write_text("not a stage")
+    (tmp_path / "native-link").symlink_to(oldest)
+
+    removed = build_native.prune_stages(current, now=now)
+
+    # The current stage and the newest previous ones remain; a recently changed
+    # stage may belong to a concurrent build and is never removed.
+    assert sorted(removed) == ["native-b", "native-c"]
+    assert current.exists() and newer.exists() and running.exists()
+    assert not older.exists() and not oldest.exists()
+    assert other_kind.exists() and (tmp_path / "native-file").exists() and (tmp_path / "native-link").is_symlink()
+
+
+def test_qt_builds_prune_only_their_own_stages(tmp_path):
+    from scripts import build_native
+
+    now = 2_000_000_000.0
+    current = _stage(tmp_path, "build-current", 0, now)
+    stale = [_stage(tmp_path, f"build-{index}", (index + 1) * 86400, now) for index in range(4)]
+    running = _stage(tmp_path, "build-running", 60, now)
+    native = _stage(tmp_path, "native-old", 9 * 86400, now)
+
+    removed = build_native.prune_stages(current, prefix="build-", keep=1, now=now)
+
+    assert sorted(removed) == sorted(path.name for path in stale)
+    assert current.exists() and running.exists() and native.exists()

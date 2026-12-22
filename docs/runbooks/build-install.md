@@ -16,6 +16,8 @@ python scripts/dev.py build --python /path/to/python
 
 The developer command defaults to **build only**. It stages under
 `~/Library/Caches/JobTracker/builds/` and reports the signed staged app path.
+A successful build keeps the three newest stages of its kind and removes older
+ones, except stages changed in the last hour. Queued installs use their own copy.
 It does not replace the installed application. `--setup` explicitly creates a
 build environment and installs its dependencies. Build-only mode also retains a
 repository `dist/` copy for legacy compatibility; `--keep-dist` retains that copy

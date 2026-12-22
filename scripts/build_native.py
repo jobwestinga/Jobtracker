@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +40,32 @@ IDENTITIES = {
 }
 ENGINE_EXCLUDES = ("PySide6", "shiboken6", "tkinter", "fastapi", "starlette", "uvicorn", "httpx", "pytest", "server")
 MACH_O_MAGIC = {b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xfe\xed\xfa\xcf"}
+
+
+KEEP_STAGES = 3
+RECENT_STAGE_SECONDS = 3600
+
+
+def prune_stages(current: Path, *, prefix: str = "native-", keep: int = KEEP_STAGES,
+                 recent: float = RECENT_STAGE_SECONDS, now: float | None = None) -> list[str]:
+    """Remove older staged builds beside ``current`` after a successful build.
+
+    Stages are disposable: installs copy the bundle into their own update folder
+    first. Keep ``current``, the newest others up to ``keep`` in total, and any
+    stage changed within ``recent`` seconds, which may belong to a running build.
+    """
+    root = current.parent
+    now = time.time() if now is None else now
+    others = [path for path in root.iterdir()
+              if path.name.startswith(prefix) and path != current and path.is_dir() and not path.is_symlink()]
+    others.sort(key=lambda path: path.stat().st_mtime, reverse=True)
+    removed = []
+    for path in others[max(keep - 1, 0):]:
+        if now - path.stat().st_mtime < recent:
+            continue
+        shutil.rmtree(path)
+        removed.append(path.name)
+    return removed
 
 
 def _stage_root(build_root: Path | None) -> Path:
@@ -238,6 +265,7 @@ def build(python: str, *, identity: str = "pilot", version: str = NATIVE_VERSION
     smoke = smoke_helper(application)
     widget_smoke = smoke_widget(application)
     size = sum(path.stat().st_size for path in application.rglob("*") if path.is_file() and not path.is_symlink())
+    pruned = prune_stages(stage)
     return {
         "status": "built",
         "identity": IDENTITIES[identity]["bundle_id"],
@@ -248,6 +276,7 @@ def build(python: str, *, identity: str = "pilot", version: str = NATIVE_VERSION
         "helper_smoke": smoke,
         "widget_smoke": widget_smoke,
         "widget": str(application / "Contents/PlugIns/JobTrackerGoalsWidget.appex"),
+        "pruned_stages": len(pruned),
     }
 
 

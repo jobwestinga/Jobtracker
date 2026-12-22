@@ -15,6 +15,7 @@ import uuid
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from scripts.build_native import prune_stages
 from scripts.install_macos import app_running, install_app, sign_bundle
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +73,7 @@ def build(project=PROJECT_ROOT, *, python=sys.executable, build_root=None, run=s
         cwd=source, check=True)
     application = stage / "dist/JobTracker.app"
     sign_bundle(application, run=run)
+    prune_stages(stage, prefix="build-")
     return application
 
 
