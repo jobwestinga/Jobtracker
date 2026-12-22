@@ -112,6 +112,33 @@ def test_sigterm_settles_like_owner_loss(paths):
     engine.close()
 
 
+def test_sigterm_stops_an_engine_whose_main_thread_never_wakes(paths):
+    """The kernel may hand the signal to another thread, or just before the wait."""
+    db_path, locks = paths
+    script = (
+        "import signal, sys, threading, time\n"
+        "from jobtracker.desktop.__main__ import run\n"
+        "def later():\n"
+        "    while not (found := [t for t in threading.enumerate() if t.name == 'jobtracker-commands']):\n"
+        "        time.sleep(0.05)\n"
+        "    time.sleep(0.5)\n"
+        "    signal.pthread_kill(found[0].ident, signal.SIGTERM)\n"
+        "threading.Thread(target=later, daemon=True).start()\n"
+        "run(sys.argv[1:])\n"
+    )
+    env = dict(os.environ, JOBTRACKER_LOCK_DIR=str(locks))
+    env.pop("JOBTRACKER_DB_PATH", None)
+    process = subprocess.Popen(
+        [sys.executable, "-c", script, "--mode", "isolated", "--db", str(db_path)],
+        cwd=ROOT, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    try:
+        assert process.wait(timeout=20) == 0  # stdin stays open: only the signal can stop it
+    finally:
+        process.kill()
+        process.communicate()
+
+
 def test_isolated_mode_cannot_target_the_installed_store(tmp_path):
     from jobtracker.desktop.bootstrap import production_db_path
 

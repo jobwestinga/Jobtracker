@@ -36,6 +36,27 @@ def _fatal(write, reason: str, message: str, code: int) -> int:
     return code
 
 
+def _stop_on_terminate(request_stop) -> None:
+    """Make a terminate request behave like losing the parent.
+
+    Python runs a signal handler only once the main thread wakes. A signal that
+    lands just before that thread starts waiting for a command would sit there
+    until the next timer, up to a minute later. The wakeup pipe is written the
+    moment the signal arrives, on whichever thread, so the stop never waits.
+    """
+    wake, alarm = os.pipe()
+    os.set_blocking(alarm, False)
+    signal.signal(signal.SIGTERM, lambda *_: None)
+    signal.set_wakeup_fd(alarm, warn_on_full_buffer=False)
+
+    def wait() -> None:
+        while os.read(wake, 1) != bytes([signal.SIGTERM]):
+            pass
+        request_stop()
+
+    threading.Thread(target=wait, name="jobtracker-terminate", daemon=True).start()
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="jobtracker-engine", description=__doc__)
     parser.add_argument("--mode", required=True, choices=("production", "development", "isolated"))
@@ -67,9 +88,7 @@ def main(argv=None) -> int:
         lock.release()
         return _fatal(write, "startup_failed", f"The engine could not open its data: {exc}", 4)
 
-    # A terminate request behaves like losing the parent. Enqueue from another
-    # thread so the handler never re-enters the inbox lock it interrupted.
-    signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=host.request_stop, daemon=True).start())
+    _stop_on_terminate(host.request_stop)
     code = 1
     try:
         code = host.run(sys.stdin.buffer)
