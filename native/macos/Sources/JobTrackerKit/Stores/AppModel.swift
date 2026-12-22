@@ -11,9 +11,9 @@ import JobTrackerWidgetSupport
 /// the stores that depend on them.
 public final class AppModel: ObservableObject {
     public enum Page: Int, CaseIterable, Identifiable {
-        case goals, subjects, graphs, weight
+        case goals, subjects, graphs, weight, insights
         public var id: Int { rawValue }
-        public var title: String { ["Goals", "Subjects", "Graphs", "Weight"][rawValue] }
+        public var title: String { ["Goals", "Subjects", "Graphs", "Weight", "Insights"][rawValue] }
     }
 
     public struct Notice: Equatable, Identifiable {
@@ -48,6 +48,7 @@ public final class AppModel: ObservableObject {
     lazy var suggestions = SuggestionsStore(app: self, directory: configuration?.supportDirectory
         .appendingPathComponent("session-suggestions", isDirectory: true))
     public private(set) lazy var weight = WeightStore(app: self)
+    public private(set) lazy var insights = InsightsStore(app: self)
 
     private var pendingTopics: Set<String> = []
     private var flushScheduled = false
@@ -176,7 +177,12 @@ public final class AppModel: ObservableObject {
         if topics.contains("subjects"), suggestions.loaded { await suggestions.refreshSubjects() }
         if !topics.isDisjoint(with: ["goals", "templates"]) { await goals.reload(includeTemplates: topics.contains("templates")) }
         if !topics.isDisjoint(with: ["goals", "templates"]) { await widgetPublisher?.refresh(using: self) }
-        if !topics.isDisjoint(with: ["graphs", "sessions", "subjects", "settings"]) { graphs.markStale(); if page == .graphs { await graphs.reload() } }
+        if !topics.isDisjoint(with: ["graphs", "sessions", "subjects", "settings"]) {
+            graphs.markStale()
+            insights.markStale()
+            if page == .graphs { await graphs.reload() }
+            if page == .insights { await insights.reload() }
+        }
         if topics.contains("weight") || topics.contains("settings") { await weight.reload() }
         if !topics.isDisjoint(with: ["sessions", "subjects", "timer"]) {
             for entry in panels { if case .sessions(let model) = entry.kind { await model.refresh() } }
@@ -196,6 +202,8 @@ public final class AppModel: ObservableObject {
         await widgetPublisher?.refresh(using: self)
         graphs.markStale()
         if page == .graphs { await graphs.reload() }
+        insights.markStale()
+        if page == .insights { await insights.reload() }
         await weight.reload()
         if let status = try? await call("sync.status", kind: .read).result(SyncStatusDTO.self) { sync = status }
         if timer.recovery != nil && !panels.contains(where: { if case .recovery = $0.kind { return true }; return false }) {
@@ -275,6 +283,7 @@ public final class AppModel: ObservableObject {
             case .goals: await goals.enter()
             case .graphs: await graphs.reloadIfStale()
             case .weight: await weight.reload()
+            case .insights: await insights.reload()
             case .subjects: break
             }
         }

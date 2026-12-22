@@ -379,6 +379,61 @@
       ]
     },
     {
+      "id": "insights.summary",
+      "title": "Insights: time by subject, changes and a usual week",
+      "keywords": [
+        "insights",
+        "statistics",
+        "summary",
+        "comparison",
+        "median",
+        "quiet"
+      ],
+      "entrypoints": [
+        {
+          "path": "native/macos/Sources/JobTrackerKit/Views/InsightsPage.swift"
+        },
+        {
+          "path": "jobtracker/desktop/commands.py",
+          "symbol": "insights_view"
+        }
+      ],
+      "rule_owner": {
+        "path": "jobtracker/services/insights.py",
+        "symbol": "build"
+      },
+      "persistence": [
+        {
+          "path": "jobtracker/core/persistence/sessions.py",
+          "symbol": "SessionRepository"
+        }
+      ],
+      "supporting": [
+        {
+          "path": "native/macos/Sources/JobTrackerKit/Stores/InsightsStore.swift"
+        }
+      ],
+      "guide": "docs/features/insights.md",
+      "operations": [],
+      "tables": [
+        "sessions",
+        "tasks"
+      ],
+      "contracts": [
+        "time.logical-day",
+        "native.local-bridge"
+      ],
+      "routes": [],
+      "tests": [
+        "tests/test_insights.py",
+        "native/macos/Sources/JobTrackerChecks/InsightsChecks.swift"
+      ],
+      "related": [
+        "graphs.tracking",
+        "native.mac"
+      ]
+    },
+    {
       "id": "weight.daily-entry",
       "title": "Daily weight tiles and canonical identity",
       "entrypoints": [

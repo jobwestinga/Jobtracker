@@ -240,7 +240,7 @@ public struct Dot: View {
 
 /// Vector navigation glyphs drawn to match the Qt sidebar icons.
 public struct NavGlyph: Shape {
-    public enum Kind { case goals, subjects, graphs, weight }
+    public enum Kind { case goals, subjects, graphs, weight, insights }
     let kind: Kind
     public init(_ kind: Kind) { self.kind = kind }
 
@@ -255,7 +255,7 @@ public struct NavGlyph: Shape {
             p.addLine(to: CGPoint(x: c.x + 3.0, y: c.y - 1.8))
         case .subjects:
             p.addEllipse(in: CGRect(x: c.x - 6.2, y: c.y - 6.2, width: 12.4, height: 12.4))
-        case .graphs, .weight:
+        case .graphs, .weight, .insights:
             break
         }
         return p
@@ -294,6 +294,12 @@ public struct NavIcon: View {
                 trend.addLine(to: CGPoint(x: c.x + 5.5, y: c.y - 3.4))
                 context.stroke(trend, with: .color(color), style: stroke)
                 context.fill(Path(ellipseIn: CGRect(x: c.x + 3.5, y: c.y - 5.4, width: 4, height: 4)), with: .color(color))
+            case .insights:
+                context.stroke(Path(ellipseIn: CGRect(x: c.x - 5.8, y: c.y - 5.8, width: 8.8, height: 8.8)), with: .color(color), style: stroke)
+                var handle = Path()
+                handle.move(to: CGPoint(x: c.x + 1.8, y: c.y + 1.8))
+                handle.addLine(to: CGPoint(x: c.x + 5.8, y: c.y + 5.8))
+                context.stroke(handle, with: .color(color), style: stroke)
             }
         }
         .frame(width: 18, height: 18)

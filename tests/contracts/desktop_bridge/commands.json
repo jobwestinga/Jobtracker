@@ -113,6 +113,10 @@
       "kind": "read",
       "topics": []
     },
+    "insights.view": {
+      "kind": "read",
+      "topics": []
+    },
     "milestone.add": {
       "kind": "mutation",
       "topics": [

@@ -31,6 +31,7 @@ in [features.json](architecture/features.json); compatibility contracts live in
 | Editing, adding, moving or deleting sessions | `context sessions.edit` |
 | Chat and Calendar proposals | [Suggested entries](features/session-suggestions.md) · `context sessions.suggestions` |
 | Time bars, agenda, current-time line | `context graphs.tracking` |
+| Time by subject, changes, usual week | [Insights](features/insights.md) · `context insights.summary` |
 | Subjects or archive | `context subjects.manage` |
 | Goals, milestones, recurring templates | `context goals.milestones` / `context goals.recurrence` |
 | Queue, replay, mirror, connection | `context sync.replication` |

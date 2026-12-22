@@ -212,6 +212,71 @@ public struct AgendaDTO: Decodable, Equatable {
     public let fitWidth: Bool
 }
 
+public struct InsightWindowDTO: Decodable, Equatable {
+    public let startDay: String
+    public let endDay: String
+    public let days: Int
+    public let recordedDays: Int
+    public let sessions: Int
+    public let seconds: Int
+    public let medianSeconds: Int?
+    public let q25Seconds: Int?
+    public let q75Seconds: Int?
+    public let longShare: Double?
+}
+
+public struct InsightSubjectDTO: Decodable, Equatable, Identifiable {
+    public let subjectUid: String
+    public let name: String
+    public let color: String
+    public let archived: Bool
+    public let seconds: Int
+    public let share: Double
+    public let previousSeconds: Int?
+    public var id: String { subjectUid }
+}
+
+/// The running week against the same weekday and time in earlier weeks.
+public struct InsightRunningWeekDTO: Decodable, Equatable {
+    public let startDay: String
+    public let recordedSeconds: Int
+    public let runningSeconds: Int
+    public let comparedWeeks: Int
+    public let usualSeconds: Int?
+    public let usualLowSeconds: Int?
+    public let usualHighSeconds: Int?
+    public let usualTotalSeconds: Int?
+}
+
+public struct InsightWeekdaysDTO: Decodable, Equatable {
+    public let weeks: Int
+    public let seconds: [Int]
+    public let firstStartHour: Double?
+    public let lastEndHour: Double?
+}
+
+public struct InsightQuietDTO: Decodable, Equatable, Identifiable {
+    public let subjectUid: String
+    public let name: String
+    public let color: String
+    public let lastDay: String
+    public let daysAgo: Int
+    public let usualWeekSeconds: Int
+    public var id: String { subjectUid }
+}
+
+public struct InsightsDTO: Decodable, Equatable {
+    public let weeks: Int
+    public let ready: Bool
+    public let summary: [String]
+    public let current: InsightWindowDTO?
+    public let previous: InsightWindowDTO?
+    public let subjects: [InsightSubjectDTO]
+    public let runningWeek: InsightRunningWeekDTO?
+    public let weekdays: InsightWeekdaysDTO?
+    public let quiet: [InsightQuietDTO]
+}
+
 public struct WeightMeasurementDTO: Decodable, Equatable, Hashable, Identifiable {
     public let uid: String
     public let measuredAt: String

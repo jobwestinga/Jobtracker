@@ -22,6 +22,7 @@ source and synthetic test data. See the [privacy policy](docs/privacy.md).
   Drag a saved agenda block to move it in five-minute steps or to another day;
   click it to edit that exact session. Phone weight plots offer fullscreen with pinch-to-zoom and panning, custom
   ranges and PNG/CSV export. Thin year lines help orient long histories.
+  On Mac, [Insights](docs/features/insights.md) summarises recent weeks against the weeks before.
 - **Work offline:** local SQLite on the Mac and a durable write queue on the
   phone. Reconnecting sends queued changes in order without duplicating saves.
 - **Desktop goals widget:** a medium Mac widget shows four active goals, with

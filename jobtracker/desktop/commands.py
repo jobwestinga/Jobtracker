@@ -27,7 +27,7 @@ from typing import Any, Callable
 from ..core import export_bundle, goal_widget, recovery, sync_policy, timeutils, weight_plot
 from ..core.colors import suggest_colors
 from ..core.themes import THEME_PRESETS, FX_NAMES, PALETTE_NAMES
-from ..services import graph_window
+from ..services import graph_window, insights
 from ..sync import settings as sync_settings
 from . import dto
 
@@ -819,6 +819,19 @@ def graphs_agenda(ctx, params):
         "range_label": graph_window.range_label(prefs),
         "fit_width": ctx.service.get_setting("graph_fit_horizontal", "1") == "1",
     }
+
+
+@command("insights.view", READ)
+def insights_view(ctx, params):
+    weeks = _int(params, "weeks", low=1, high=max(insights.WEEK_CHOICES), default=4)
+    try:
+        view = insights.build(ctx.service, weeks)
+    except ValueError as exc:
+        raise Invalid(str(exc)) from None
+    codec = sync_policy.WireCodec(ctx.service.db)
+    for row in (*view["subjects"], *view["quiet"]):
+        row["subject_uid"] = codec.uid_for_id("tasks", row.pop("subject_id"))
+    return view
 
 
 # ── weight ─────────────────────────────────────────────────────────────

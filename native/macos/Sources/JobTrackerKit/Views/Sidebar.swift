@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The familiar 142 px sidebar: brand, settings, sync status, the four pages
-/// in their existing order and the active-timer return button. No numbers.
+/// The familiar 142 px sidebar: brand, settings, sync status, the pages in
+/// their existing order and the active-timer return button. No numbers.
 struct Sidebar: View {
     @ObservedObject var app: AppModel
     @ObservedObject var subjects: SubjectsStore
@@ -95,6 +95,7 @@ private struct NavButton: View {
         case .subjects: return .subjects
         case .graphs: return .graphs
         case .weight: return .weight
+        case .insights: return .insights
         }
     }
 }

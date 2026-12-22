@@ -1,10 +1,10 @@
 {
  "engine.info": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "13bb0b7c-016c-480f-8a8a-6c46e1d51958",
+  "request_id": "18014dd7-27d4-4ad4-8577-2c7d3b1c2f74",
   "result": {
    "commands": [
     {
@@ -124,6 +124,11 @@
     {
      "kind": "read",
      "name": "graphs.breakdown",
+     "topics": []
+    },
+    {
+     "kind": "read",
+     "name": "insights.view",
      "topics": []
     },
     {
@@ -460,7 +465,7 @@
     }
    ],
    "db_path": "/synthetic/store.db",
-   "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+   "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
    "mode": "isolated",
    "pid": 0,
    "qt_loaded": false,
@@ -473,16 +478,16 @@
   "topics": []
  },
  "goal.get": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "a090bb2f-4f05-4ad3-89e4-0c5adf26c424",
+  "request_id": "0c9bd101-fd7e-40c2-b9a5-7f72cbfaddae",
   "result": {
    "goal": {
     "can_complete": false,
     "completed": false,
-    "created_at": "2026-11-03 16:47:27",
+    "created_at": "2026-12-22 16:29:00",
     "deadline": "2026-11-15",
     "focused": true,
     "milestones": [
@@ -526,18 +531,18 @@
   "topics": []
  },
  "goals.list": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "35fe7f8d-81d2-4bb9-8c50-91ba347c88f5",
+  "request_id": "58ff76f5-c0d7-47cc-8133-acd60cd17340",
   "result": {
    "completed": false,
    "goals": [
     {
      "can_complete": false,
      "completed": false,
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "deadline": "2026-11-15",
      "focused": true,
      "milestones": [
@@ -579,7 +584,7 @@
     {
      "can_complete": true,
      "completed": false,
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "deadline": null,
      "focused": false,
      "milestones": [],
@@ -596,7 +601,7 @@
     {
      "can_complete": true,
      "completed": false,
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "deadline": null,
      "focused": false,
      "milestones": [],
@@ -613,7 +618,7 @@
     {
      "can_complete": true,
      "completed": false,
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "deadline": null,
      "focused": false,
      "milestones": [],
@@ -630,7 +635,7 @@
     {
      "can_complete": true,
      "completed": false,
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "deadline": "2026-12-01",
      "focused": false,
      "milestones": [],
@@ -650,244 +655,244 @@
   "topics": []
  },
  "graphs.agenda": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "f4257066-ad7c-49ca-82a2-add991f12dd7",
+  "request_id": "884bcd2b-b678-416e-ac91-2fa6430d8947",
   "result": {
    "day_start_hour": 3.0,
    "days": [
-    "2026-10-26",
-    "2026-10-27",
-    "2026-10-28",
-    "2026-10-29",
-    "2026-10-30",
-    "2026-10-31",
-    "2026-11-01",
-    "2026-11-02",
-    "2026-11-03",
-    "2026-11-04",
-    "2026-11-05"
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24"
    ],
    "fit_width": true,
    "hour_end": 23,
    "hour_start": 6,
-   "now_day": "2026-11-03",
-   "now_hour": 17.790833333333335,
+   "now_day": "2026-12-22",
+   "now_hour": 17.483333333333334,
    "range_label": "Weeks",
    "sessions": [
     {
      "color": "#64748B",
-     "day": "2026-10-26",
+     "day": "2026-12-14",
      "duration_seconds": 5400,
      "end_h": 11.5,
-     "end_time": "2026-10-26T11:30:00",
+     "end_time": "2026-12-14T11:30:00",
      "start_h": 10.0,
-     "start_time": "2026-10-26T10:00:00",
+     "start_time": "2026-12-14T10:00:00",
      "subject_name": "Old project",
      "subject_uid": "047e0cc8-a0b5-5e82-be12-f4354cf12904",
      "uid": "7969e864-68cc-5760-8005-352bdf5bb14b"
     },
     {
      "color": "#EF4444",
-     "day": "2026-10-28",
+     "day": "2026-12-16",
      "duration_seconds": 1500,
      "end_h": 18.416666666666668,
-     "end_time": "2026-10-28T18:25:00",
+     "end_time": "2026-12-16T18:25:00",
      "start_h": 18.0,
-     "start_time": "2026-10-28T18:00:00",
+     "start_time": "2026-12-16T18:00:00",
      "subject_name": "Spanish",
      "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db",
      "uid": "9cff9ea0-2ba5-5436-8dfb-cf609af48e1a"
     },
     {
      "color": "#A855F7",
-     "day": "2026-10-29",
+     "day": "2026-12-17",
      "duration_seconds": 39600,
      "end_h": 19.5,
-     "end_time": "2026-10-29T19:30:00",
+     "end_time": "2026-12-17T19:30:00",
      "start_h": 8.5,
-     "start_time": "2026-10-29T08:30:00",
+     "start_time": "2026-12-17T08:30:00",
      "subject_name": "Thesis writing",
      "subject_uid": "72c388f9-efcb-5358-a033-ee19632c4c54",
      "uid": "ca6a0792-bc08-51c0-91c2-dcf2c99956e9"
     },
     {
      "color": "#F59E0B",
-     "day": "2026-10-30",
+     "day": "2026-12-18",
      "duration_seconds": 3600,
      "end_h": 10.5,
-     "end_time": "2026-10-30T10:30:00",
+     "end_time": "2026-12-18T10:30:00",
      "start_h": 9.5,
-     "start_time": "2026-10-30T09:30:00",
+     "start_time": "2026-12-18T09:30:00",
      "subject_name": "Reading",
      "subject_uid": "5a4748c3-2c83-50a1-83f3-0d8bc0317973",
      "uid": "bb0e8d55-b776-5c8e-bbb9-f0a0101cb547"
     },
     {
      "color": "#3B82F6",
-     "day": "2026-10-31",
+     "day": "2026-12-19",
      "duration_seconds": 28440,
      "end_h": 17.9,
-     "end_time": "2026-10-31T17:54:00",
+     "end_time": "2026-12-19T17:54:00",
      "start_h": 10.0,
-     "start_time": "2026-10-31T10:00:00",
+     "start_time": "2026-12-19T10:00:00",
      "subject_name": "Physics",
      "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6",
      "uid": "55dea0b1-8a8c-5e7d-a441-8d6ae59b4607"
     },
     {
      "color": "#A855F7",
-     "day": "2026-11-01",
+     "day": "2026-12-20",
      "duration_seconds": 18000,
      "end_h": 14.0,
-     "end_time": "2026-11-01T14:00:00",
+     "end_time": "2026-12-20T14:00:00",
      "start_h": 9.0,
-     "start_time": "2026-11-01T09:00:00",
+     "start_time": "2026-12-20T09:00:00",
      "subject_name": "Thesis writing",
      "subject_uid": "72c388f9-efcb-5358-a033-ee19632c4c54",
      "uid": "1f34c16a-23e9-509e-9c55-77f4e7c773f9"
     },
     {
      "color": "#F59E0B",
-     "day": "2026-11-01",
+     "day": "2026-12-20",
      "duration_seconds": 3000,
      "end_h": 10.833333333333334,
-     "end_time": "2026-11-01T10:50:00",
+     "end_time": "2026-12-20T10:50:00",
      "start_h": 10.0,
-     "start_time": "2026-11-01T10:00:00",
+     "start_time": "2026-12-20T10:00:00",
      "subject_name": "Reading",
      "subject_uid": "5a4748c3-2c83-50a1-83f3-0d8bc0317973",
      "uid": "d87a9457-9f07-5eea-8048-23e7de6c3527"
     },
     {
      "color": "#3B82F6",
-     "day": "2026-11-01",
+     "day": "2026-12-20",
      "duration_seconds": 10500,
      "end_h": 17.916666666666668,
-     "end_time": "2026-11-01T17:55:00",
+     "end_time": "2026-12-20T17:55:00",
      "start_h": 15.0,
-     "start_time": "2026-11-01T15:00:00",
+     "start_time": "2026-12-20T15:00:00",
      "subject_name": "Physics",
      "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6",
      "uid": "425301ec-5dcd-5837-8763-5fa5e50f5da9"
     },
     {
      "color": "#EF4444",
-     "day": "2026-11-01",
+     "day": "2026-12-20",
      "duration_seconds": 2700,
      "end_h": 20.75,
-     "end_time": "2026-11-01T20:45:00",
+     "end_time": "2026-12-20T20:45:00",
      "start_h": 20.0,
-     "start_time": "2026-11-01T20:00:00",
+     "start_time": "2026-12-20T20:00:00",
      "subject_name": "Spanish",
      "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db",
      "uid": "8389c6dd-725b-5db1-a441-a8eb7a41ed0e"
     },
     {
      "color": "#3B82F6",
-     "day": "2026-11-02",
+     "day": "2026-12-21",
      "duration_seconds": 10800,
      "end_h": 11.0,
-     "end_time": "2026-11-02T11:00:00",
+     "end_time": "2026-12-21T11:00:00",
      "start_h": 8.0,
-     "start_time": "2026-11-02T08:00:00",
+     "start_time": "2026-12-21T08:00:00",
      "subject_name": "Physics",
      "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6",
      "uid": "cc35fd59-f97e-5c56-aa61-125d99ef2088"
     },
     {
      "color": "#22C55E",
-     "day": "2026-11-02",
+     "day": "2026-12-21",
      "duration_seconds": 14400,
      "end_h": 17.0,
-     "end_time": "2026-11-02T17:00:00",
+     "end_time": "2026-12-21T17:00:00",
      "start_h": 13.0,
-     "start_time": "2026-11-02T13:00:00",
+     "start_time": "2026-12-21T13:00:00",
      "subject_name": "Linear Algebra and a deliberately long subject name for elision",
      "subject_uid": "d8d55c0f-e281-55ef-a582-d1989561242c",
      "uid": "de0110e2-a149-5ef8-b675-d1ed7774ecf6"
     },
     {
      "color": "#EF4444",
-     "day": "2026-11-02",
+     "day": "2026-12-21",
      "duration_seconds": 1800,
      "end_h": 19.5,
-     "end_time": "2026-11-02T19:30:00",
+     "end_time": "2026-12-21T19:30:00",
      "start_h": 19.0,
-     "start_time": "2026-11-02T19:00:00",
+     "start_time": "2026-12-21T19:00:00",
      "subject_name": "Spanish",
      "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db",
      "uid": "87bd76b9-85de-5970-9945-f32e752d9f84"
     },
     {
      "color": "#F59E0B",
-     "day": "2026-11-02",
+     "day": "2026-12-21",
      "duration_seconds": 9000,
      "end_h": 25.0,
-     "end_time": "2026-11-03T01:00:00",
+     "end_time": "2026-12-22T01:00:00",
      "start_h": 22.5,
-     "start_time": "2026-11-02T22:30:00",
+     "start_time": "2026-12-21T22:30:00",
      "subject_name": "Reading",
      "subject_uid": "5a4748c3-2c83-50a1-83f3-0d8bc0317973",
      "uid": "6df6127a-5cd9-5a66-a38e-f0cc73c29ee1"
     },
     {
      "color": "#3B82F6",
-     "day": "2026-11-03",
+     "day": "2026-12-22",
      "duration_seconds": 5700,
      "end_h": 10.583333333333334,
-     "end_time": "2026-11-03T10:35:00",
+     "end_time": "2026-12-22T10:35:00",
      "start_h": 9.0,
-     "start_time": "2026-11-03T09:00:00",
+     "start_time": "2026-12-22T09:00:00",
      "subject_name": "Physics",
      "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6",
      "uid": "5e70a8a7-4752-5afa-be83-056380d9ab66"
     },
     {
      "color": "#A855F7",
-     "day": "2026-11-03",
+     "day": "2026-12-22",
      "duration_seconds": 7200,
      "end_h": 13.5,
-     "end_time": "2026-11-03T13:30:00",
+     "end_time": "2026-12-22T13:30:00",
      "start_h": 11.5,
-     "start_time": "2026-11-03T11:30:00",
+     "start_time": "2026-12-22T11:30:00",
      "subject_name": "Thesis writing",
      "subject_uid": "72c388f9-efcb-5358-a033-ee19632c4c54",
      "uid": "ccd4b58d-5fdf-5d4d-a5db-75e48fc440b5"
     },
     {
      "color": "#F59E0B",
-     "day": "2026-11-03",
+     "day": "2026-12-22",
      "duration_seconds": 2700,
      "end_h": 15.0,
-     "end_time": "2026-11-03T15:00:00.250000",
+     "end_time": "2026-12-22T15:00:00.250000",
      "start_h": 14.25,
-     "start_time": "2026-11-03T14:15:00.250000",
+     "start_time": "2026-12-22T14:15:00.250000",
      "subject_name": "Reading",
      "subject_uid": "5a4748c3-2c83-50a1-83f3-0d8bc0317973",
      "uid": "fcffba91-1508-5129-b6ef-4d0e0c851628"
     },
     {
      "color": "#EF4444",
-     "day": "2026-11-05",
+     "day": "2026-12-24",
      "duration_seconds": 2400,
      "end_h": 10.666666666666666,
-     "end_time": "2026-11-05T10:40:00",
+     "end_time": "2026-12-24T10:40:00",
      "start_h": 10.0,
-     "start_time": "2026-11-05T10:00:00",
+     "start_time": "2026-12-24T10:00:00",
      "subject_name": "Spanish",
      "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db",
      "uid": "b0e71c9f-9e99-5212-a537-b9e0f4e0a721"
     },
     {
      "color": "#3B82F6",
-     "day": "2026-11-03",
+     "day": "2026-12-22",
      "duration_seconds": 1500,
-     "end_h": 17.790833333333335,
+     "end_h": 17.483333333333334,
      "end_time": null,
-     "start_h": 17.374166666666667,
+     "start_h": 17.066666666666666,
      "start_time": null,
      "subject_name": "Physics",
      "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6",
@@ -899,23 +904,23 @@
   "topics": []
  },
  "graphs.breakdown": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "746eaca5-13b9-4ceb-ac64-02cd489bd5e3",
+  "request_id": "cd473fce-2714-46d9-8a83-f1647a05709a",
   "result": {
    "buckets": [
     {
-     "date": "2026-10-26",
+     "date": "2026-12-14",
      "intensity_seconds": 5400.0,
      "period_days": 1,
      "segments": [
       {
        "color": "#64748B",
-       "end_time": "2026-10-26T11:30:00",
+       "end_time": "2026-12-14T11:30:00",
        "seconds": 5400,
-       "start_time": "2026-10-26T10:00:00",
+       "start_time": "2026-12-14T10:00:00",
        "subject_name": "Old project",
        "subject_uid": "047e0cc8-a0b5-5e82-be12-f4354cf12904"
       }
@@ -925,7 +930,7 @@
      "total_seconds": 5400
     },
     {
-     "date": "2026-10-27",
+     "date": "2026-12-15",
      "intensity_seconds": 0.0,
      "period_days": 1,
      "segments": [],
@@ -934,15 +939,15 @@
      "total_seconds": 0
     },
     {
-     "date": "2026-10-28",
+     "date": "2026-12-16",
      "intensity_seconds": 1500.0,
      "period_days": 1,
      "segments": [
       {
        "color": "#EF4444",
-       "end_time": "2026-10-28T18:25:00",
+       "end_time": "2026-12-16T18:25:00",
        "seconds": 1500,
-       "start_time": "2026-10-28T18:00:00",
+       "start_time": "2026-12-16T18:00:00",
        "subject_name": "Spanish",
        "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db"
       }
@@ -952,15 +957,15 @@
      "total_seconds": 1500
     },
     {
-     "date": "2026-10-29",
+     "date": "2026-12-17",
      "intensity_seconds": 39600.0,
      "period_days": 1,
      "segments": [
       {
        "color": "#A855F7",
-       "end_time": "2026-10-29T19:30:00",
+       "end_time": "2026-12-17T19:30:00",
        "seconds": 39600,
-       "start_time": "2026-10-29T08:30:00",
+       "start_time": "2026-12-17T08:30:00",
        "subject_name": "Thesis writing",
        "subject_uid": "72c388f9-efcb-5358-a033-ee19632c4c54"
       }
@@ -970,15 +975,15 @@
      "total_seconds": 39600
     },
     {
-     "date": "2026-10-30",
+     "date": "2026-12-18",
      "intensity_seconds": 3600.0,
      "period_days": 1,
      "segments": [
       {
        "color": "#F59E0B",
-       "end_time": "2026-10-30T10:30:00",
+       "end_time": "2026-12-18T10:30:00",
        "seconds": 3600,
-       "start_time": "2026-10-30T09:30:00",
+       "start_time": "2026-12-18T09:30:00",
        "subject_name": "Reading",
        "subject_uid": "5a4748c3-2c83-50a1-83f3-0d8bc0317973"
       }
@@ -988,15 +993,15 @@
      "total_seconds": 3600
     },
     {
-     "date": "2026-10-31",
+     "date": "2026-12-19",
      "intensity_seconds": 28440.0,
      "period_days": 1,
      "segments": [
       {
        "color": "#3B82F6",
-       "end_time": "2026-10-31T17:54:00",
+       "end_time": "2026-12-19T17:54:00",
        "seconds": 28440,
-       "start_time": "2026-10-31T10:00:00",
+       "start_time": "2026-12-19T10:00:00",
        "subject_name": "Physics",
        "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6"
       }
@@ -1006,39 +1011,39 @@
      "total_seconds": 28440
     },
     {
-     "date": "2026-11-01",
+     "date": "2026-12-20",
      "intensity_seconds": 34200.0,
      "period_days": 1,
      "segments": [
       {
        "color": "#A855F7",
-       "end_time": "2026-11-01T14:00:00",
+       "end_time": "2026-12-20T14:00:00",
        "seconds": 18000,
-       "start_time": "2026-11-01T09:00:00",
+       "start_time": "2026-12-20T09:00:00",
        "subject_name": "Thesis writing",
        "subject_uid": "72c388f9-efcb-5358-a033-ee19632c4c54"
       },
       {
        "color": "#F59E0B",
-       "end_time": "2026-11-01T10:50:00",
+       "end_time": "2026-12-20T10:50:00",
        "seconds": 3000,
-       "start_time": "2026-11-01T10:00:00",
+       "start_time": "2026-12-20T10:00:00",
        "subject_name": "Reading",
        "subject_uid": "5a4748c3-2c83-50a1-83f3-0d8bc0317973"
       },
       {
        "color": "#3B82F6",
-       "end_time": "2026-11-01T17:55:00",
+       "end_time": "2026-12-20T17:55:00",
        "seconds": 10500,
-       "start_time": "2026-11-01T15:00:00",
+       "start_time": "2026-12-20T15:00:00",
        "subject_name": "Physics",
        "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6"
       },
       {
        "color": "#EF4444",
-       "end_time": "2026-11-01T20:45:00",
+       "end_time": "2026-12-20T20:45:00",
        "seconds": 2700,
-       "start_time": "2026-11-01T20:00:00",
+       "start_time": "2026-12-20T20:00:00",
        "subject_name": "Spanish",
        "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db"
       }
@@ -1048,39 +1053,39 @@
      "total_seconds": 34200
     },
     {
-     "date": "2026-11-02",
+     "date": "2026-12-21",
      "intensity_seconds": 36000.0,
      "period_days": 1,
      "segments": [
       {
        "color": "#3B82F6",
-       "end_time": "2026-11-02T11:00:00",
+       "end_time": "2026-12-21T11:00:00",
        "seconds": 10800,
-       "start_time": "2026-11-02T08:00:00",
+       "start_time": "2026-12-21T08:00:00",
        "subject_name": "Physics",
        "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6"
       },
       {
        "color": "#22C55E",
-       "end_time": "2026-11-02T17:00:00",
+       "end_time": "2026-12-21T17:00:00",
        "seconds": 14400,
-       "start_time": "2026-11-02T13:00:00",
+       "start_time": "2026-12-21T13:00:00",
        "subject_name": "Linear Algebra and a deliberately long subject name for elision",
        "subject_uid": "d8d55c0f-e281-55ef-a582-d1989561242c"
       },
       {
        "color": "#EF4444",
-       "end_time": "2026-11-02T19:30:00",
+       "end_time": "2026-12-21T19:30:00",
        "seconds": 1800,
-       "start_time": "2026-11-02T19:00:00",
+       "start_time": "2026-12-21T19:00:00",
        "subject_name": "Spanish",
        "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db"
       },
       {
        "color": "#F59E0B",
-       "end_time": "2026-11-03T01:00:00",
+       "end_time": "2026-12-22T01:00:00",
        "seconds": 9000,
-       "start_time": "2026-11-02T22:30:00",
+       "start_time": "2026-12-21T22:30:00",
        "subject_name": "Reading",
        "subject_uid": "5a4748c3-2c83-50a1-83f3-0d8bc0317973"
       }
@@ -1090,39 +1095,39 @@
      "total_seconds": 36000
     },
     {
-     "date": "2026-11-03",
+     "date": "2026-12-22",
      "intensity_seconds": 17100.0,
      "period_days": 1,
      "segments": [
       {
        "color": "#3B82F6",
-       "end_time": "2026-11-03T10:35:00",
+       "end_time": "2026-12-22T10:35:00",
        "seconds": 5700,
-       "start_time": "2026-11-03T09:00:00",
+       "start_time": "2026-12-22T09:00:00",
        "subject_name": "Physics",
        "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6"
       },
       {
        "color": "#A855F7",
-       "end_time": "2026-11-03T13:30:00",
+       "end_time": "2026-12-22T13:30:00",
        "seconds": 7200,
-       "start_time": "2026-11-03T11:30:00",
+       "start_time": "2026-12-22T11:30:00",
        "subject_name": "Thesis writing",
        "subject_uid": "72c388f9-efcb-5358-a033-ee19632c4c54"
       },
       {
        "color": "#F59E0B",
-       "end_time": "2026-11-03T15:00:00.250000",
+       "end_time": "2026-12-22T15:00:00.250000",
        "seconds": 2700,
-       "start_time": "2026-11-03T14:15:00.250000",
+       "start_time": "2026-12-22T14:15:00.250000",
        "subject_name": "Reading",
        "subject_uid": "5a4748c3-2c83-50a1-83f3-0d8bc0317973"
       },
       {
        "color": "#3B82F6",
-       "end_time": "2026-11-03T17:47:27.716749",
+       "end_time": "2026-12-22T17:29:00.641502",
        "seconds": 1500,
-       "start_time": "2026-11-03T17:22:27",
+       "start_time": "2026-12-22T17:04:00",
        "subject_name": "Physics",
        "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6"
       }
@@ -1132,7 +1137,7 @@
      "total_seconds": 17100
     },
     {
-     "date": "2026-11-04",
+     "date": "2026-12-23",
      "intensity_seconds": 0.0,
      "period_days": 1,
      "segments": [],
@@ -1141,15 +1146,15 @@
      "total_seconds": 0
     },
     {
-     "date": "2026-11-05",
+     "date": "2026-12-24",
      "intensity_seconds": 2400.0,
      "period_days": 1,
      "segments": [
       {
        "color": "#EF4444",
-       "end_time": "2026-11-05T10:40:00",
+       "end_time": "2026-12-24T10:40:00",
        "seconds": 2400,
-       "start_time": "2026-11-05T10:00:00",
+       "start_time": "2026-12-24T10:00:00",
        "subject_name": "Spanish",
        "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db"
       }
@@ -1159,11 +1164,11 @@
      "total_seconds": 2400
     }
    ],
-   "end_day": "2026-11-05",
+   "end_day": "2026-12-24",
    "fit_width": true,
    "grouping": "daily",
    "range_label": "Weeks",
-   "start_day": "2026-10-26"
+   "start_day": "2026-12-14"
   },
   "revision": 0,
   "topics": []
@@ -1287,6 +1292,11 @@
    {
     "kind": "read",
     "name": "graphs.breakdown",
+    "topics": []
+   },
+   {
+    "kind": "read",
+    "name": "insights.view",
     "topics": []
    },
    {
@@ -1623,7 +1633,7 @@
    }
   ],
   "db_path": "/synthetic/store.db",
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "hello",
   "mode": "isolated",
   "pid": 0,
@@ -1634,13 +1644,145 @@
   "store_id": "96f8a857-8e6e-5d45-b047-8d9353eaf8fb",
   "sync_enabled": false
  },
+ "insights.view": {
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
+  "kind": "response",
+  "outcome": "ok",
+  "protocol_version": 1,
+  "request_id": "d193f678-9b5a-42da-94da-b065fe975358",
+  "result": {
+   "current": {
+    "days": 28,
+    "end_day": "2026-12-20",
+    "long_share": 0.8204257945078679,
+    "median_seconds": 1980,
+    "q25_seconds": 1980,
+    "q75_seconds": 5400,
+    "recorded_days": 11,
+    "seconds": 194460,
+    "sessions": 27,
+    "start_day": "2026-11-23"
+   },
+   "previous": {
+    "days": 28,
+    "end_day": "2026-11-22",
+    "long_share": 1.0,
+    "median_seconds": 5400,
+    "q25_seconds": 5400,
+    "q75_seconds": 5400,
+    "recorded_days": 4,
+    "seconds": 28800,
+    "sessions": 5,
+    "start_day": "2026-10-26"
+   },
+   "quiet": [
+    {
+     "color": "#14B8A6",
+     "days_ago": 21,
+     "last_day": "2026-12-01",
+     "name": "Choir",
+     "subject_uid": "172467db-f852-4ee8-b402-bbcaed540e31",
+     "usual_week_seconds": 5400
+    }
+   ],
+   "ready": true,
+   "running_week": {
+    "compared_weeks": 8,
+    "recorded_seconds": 51600,
+    "running_seconds": 1500,
+    "start_day": "2026-12-21",
+    "usual_high_seconds": 0,
+    "usual_low_seconds": 0,
+    "usual_seconds": 0,
+    "usual_total_seconds": 9000
+   },
+   "subjects": [
+    {
+     "archived": false,
+     "color": "#A855F7",
+     "name": "Thesis writing",
+     "previous_seconds": 0,
+     "seconds": 82800,
+     "share": 0.425794507867942,
+     "subject_uid": "72c388f9-efcb-5358-a033-ee19632c4c54"
+    },
+    {
+     "archived": false,
+     "color": "#3B82F6",
+     "name": "Physics",
+     "previous_seconds": 0,
+     "seconds": 70800,
+     "share": 0.3640851589015736,
+     "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6"
+    },
+    {
+     "archived": false,
+     "color": "#F59E0B",
+     "name": "Reading",
+     "previous_seconds": 7200,
+     "seconds": 20460,
+     "share": 0.10521443998765813,
+     "subject_uid": "5a4748c3-2c83-50a1-83f3-0d8bc0317973"
+    },
+    {
+     "archived": false,
+     "color": "#14B8A6",
+     "name": "Choir",
+     "previous_seconds": 21600,
+     "seconds": 10800,
+     "share": 0.05553841406973156,
+     "subject_uid": "172467db-f852-4ee8-b402-bbcaed540e31"
+    },
+    {
+     "archived": true,
+     "color": "#64748B",
+     "name": "Old project",
+     "previous_seconds": 0,
+     "seconds": 5400,
+     "share": 0.02776920703486578,
+     "subject_uid": "047e0cc8-a0b5-5e82-be12-f4354cf12904"
+    },
+    {
+     "archived": false,
+     "color": "#EF4444",
+     "name": "Spanish",
+     "previous_seconds": 0,
+     "seconds": 4200,
+     "share": 0.02159827213822894,
+     "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db"
+    }
+   ],
+   "summary": [
+    "54.0 h recorded in the last 4 full weeks (23 Nov to 20 Dec), 46.0 h more than in the 4 weeks before.",
+    "There are records on 11 of 28 days, against 4 of 28 before, so days without records can explain part of the difference.",
+    "Largest increase: Thesis writing, 5.8 h a week more. Largest decrease: Choir, 0.8 h a week less."
+   ],
+   "weekdays": {
+    "first_start_hour": 14.0,
+    "last_end_hour": 20.0,
+    "seconds": [
+     0,
+     5400,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "weeks": 9
+   },
+   "weeks": 4
+  },
+  "revision": 0,
+  "topics": []
+ },
  "session.missing": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "error": "session_uid 00000000-0000-4000-8000-000000000000 no longer exists",
   "kind": "response",
   "outcome": "missing",
   "protocol_version": 1,
-  "request_id": "26ff1d73-590b-4a1c-a82a-260fc0909567",
+  "request_id": "dae8a5cd-747b-49e4-8052-56809d402400",
   "result": {
    "reason": "session_uid 00000000-0000-4000-8000-000000000000 no longer exists"
   },
@@ -1648,20 +1790,20 @@
   "topics": []
  },
  "sessions.for_day": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "8f66a3ca-09e9-4b50-bf0a-104929fedb64",
+  "request_id": "2c0029b2-6775-4495-8975-5aad5c201b61",
   "result": {
-   "day": "2026-11-02",
+   "day": "2026-12-21",
    "sessions": [
     {
      "color": "#3B82F6",
      "duration_seconds": 10800,
-     "end_time": "2026-11-02T11:00:00",
+     "end_time": "2026-12-21T11:00:00",
      "open": false,
-     "start_time": "2026-11-02T08:00:00",
+     "start_time": "2026-12-21T08:00:00",
      "subject_name": "Physics",
      "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6",
      "uid": "cc35fd59-f97e-5c56-aa61-125d99ef2088"
@@ -1669,9 +1811,9 @@
     {
      "color": "#22C55E",
      "duration_seconds": 14400,
-     "end_time": "2026-11-02T17:00:00",
+     "end_time": "2026-12-21T17:00:00",
      "open": false,
-     "start_time": "2026-11-02T13:00:00",
+     "start_time": "2026-12-21T13:00:00",
      "subject_name": "Linear Algebra and a deliberately long subject name for elision",
      "subject_uid": "d8d55c0f-e281-55ef-a582-d1989561242c",
      "uid": "de0110e2-a149-5ef8-b675-d1ed7774ecf6"
@@ -1679,9 +1821,9 @@
     {
      "color": "#EF4444",
      "duration_seconds": 1800,
-     "end_time": "2026-11-02T19:30:00",
+     "end_time": "2026-12-21T19:30:00",
      "open": false,
-     "start_time": "2026-11-02T19:00:00",
+     "start_time": "2026-12-21T19:00:00",
      "subject_name": "Spanish",
      "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db",
      "uid": "87bd76b9-85de-5970-9945-f32e752d9f84"
@@ -1689,9 +1831,9 @@
     {
      "color": "#F59E0B",
      "duration_seconds": 9000,
-     "end_time": "2026-11-03T01:00:00",
+     "end_time": "2026-12-22T01:00:00",
      "open": false,
-     "start_time": "2026-11-02T22:30:00",
+     "start_time": "2026-12-21T22:30:00",
      "subject_name": "Reading",
      "subject_uid": "5a4748c3-2c83-50a1-83f3-0d8bc0317973",
      "uid": "6df6127a-5cd9-5a66-a38e-f0cc73c29ee1"
@@ -1702,11 +1844,11 @@
   "topics": []
  },
  "sessions.for_subject": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "08d2408c-b811-4774-b60c-c235927c502f",
+  "request_id": "0798387e-3e2d-4b6e-b153-025b78651246",
   "result": {
    "next_offset": null,
    "offset": 0,
@@ -1714,10 +1856,10 @@
     {
      "color": "#22C55E",
      "duration_seconds": 14400,
-     "end_time": "2026-11-02T17:00:00",
+     "end_time": "2026-12-21T17:00:00",
      "open": false,
      "owned": true,
-     "start_time": "2026-11-02T13:00:00",
+     "start_time": "2026-12-21T13:00:00",
      "subject_name": "Linear Algebra and a deliberately long subject name for elision",
      "subject_uid": "d8d55c0f-e281-55ef-a582-d1989561242c",
      "uid": "de0110e2-a149-5ef8-b675-d1ed7774ecf6"
@@ -1729,11 +1871,11 @@
   "topics": []
  },
  "settings.get": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "8960351e-417e-474e-8c31-ece84c39fc15",
+  "request_id": "ef0f7a3c-03d5-416a-b449-60f8f78a9eea",
   "result": {
    "day_start_time": "03:00",
    "fx_names": [
@@ -1818,11 +1960,11 @@
   "topics": []
  },
  "subjects.list": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "fbc47c97-d3ab-4a14-b0cc-5d61e398cf12",
+  "request_id": "344ee50a-a013-48c4-89a6-1f52e0f9284e",
   "result": {
    "archived": false,
    "filter": "Total",
@@ -1831,7 +1973,7 @@
     {
      "archived": false,
      "color": "#3B82F6",
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "name": "Physics",
      "notes": "Mechanics and waves",
      "sort_order": 1,
@@ -1841,7 +1983,7 @@
     {
      "archived": false,
      "color": "#22C55E",
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "name": "Linear Algebra and a deliberately long subject name for elision",
      "notes": "",
      "sort_order": 2,
@@ -1851,7 +1993,7 @@
     {
      "archived": false,
      "color": "#A855F7",
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "name": "Thesis writing",
      "notes": "Chapter drafts",
      "sort_order": 3,
@@ -1861,7 +2003,7 @@
     {
      "archived": false,
      "color": "#F59E0B",
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "name": "Reading",
      "notes": "",
      "sort_order": 4,
@@ -1871,7 +2013,7 @@
     {
      "archived": false,
      "color": "#EF4444",
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "name": "Spanish",
      "notes": "",
      "sort_order": 5,
@@ -1892,13 +2034,13 @@
      "end_time": null,
      "open": true,
      "owned": true,
-     "start_time": "2026-11-03T17:22:27",
+     "start_time": "2026-12-22T17:04:00",
      "subject_name": "Physics",
      "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6",
      "uid": "124c026a-69bc-5d56-8f24-de364ff4c5e6"
     },
     "elapsed_seconds": 1500,
-    "engine_now": "2026-11-03T17:47:27.716144",
+    "engine_now": "2026-12-22T17:29:00.640902",
     "foreign_open": [
      {
       "color": "#EF4444",
@@ -1906,17 +2048,17 @@
       "end_time": null,
       "open": true,
       "owned": false,
-      "start_time": "2026-11-03T16:47:27",
+      "start_time": "2026-12-22T16:29:00",
       "subject_name": "Spanish",
       "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db",
-      "uid": "cefd3b50-55f9-4497-a178-a10d39190b2c"
+      "uid": "05be8dcf-5dde-42b9-a4b7-736d9c0fdf33"
      }
     ],
     "recovery": null,
     "subject": {
      "archived": false,
      "color": "#3B82F6",
-     "created_at": "2026-11-03 16:47:27",
+     "created_at": "2026-12-22 16:29:00",
      "name": "Physics",
      "notes": "Mechanics and waves",
      "sort_order": 1,
@@ -1930,11 +2072,11 @@
   "topics": []
  },
  "sync.status": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "9290fd5f-c6da-4aeb-8e60-7c232dde6a69",
+  "request_id": "7fbfa11b-5dcc-48e1-857e-b9aeb8f7b921",
   "result": {
    "action": "Settings",
    "busy": false,
@@ -1952,11 +2094,11 @@
   "topics": []
  },
  "templates.list": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "39881d3d-152d-41af-84b4-f46646695753",
+  "request_id": "d65b32ec-cb2f-458c-9040-fe32ed43d39d",
   "result": {
    "templates": [
     {
@@ -1985,11 +2127,11 @@
   "topics": []
  },
  "timer.get": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "fbbc08cb-88b2-49f7-8f20-0647fdeda28f",
+  "request_id": "cc17f028-600e-4a0a-85f6-685e74ef5ddd",
   "result": {
    "active": {
     "color": "#3B82F6",
@@ -1997,13 +2139,13 @@
     "end_time": null,
     "open": true,
     "owned": true,
-    "start_time": "2026-11-03T17:22:27",
+    "start_time": "2026-12-22T17:04:00",
     "subject_name": "Physics",
     "subject_uid": "c2dc6c12-6213-5c58-a59f-9755c97261a6",
     "uid": "124c026a-69bc-5d56-8f24-de364ff4c5e6"
    },
    "elapsed_seconds": 1500,
-   "engine_now": "2026-11-03T17:47:27.716235",
+   "engine_now": "2026-12-22T17:29:00.640988",
    "foreign_open": [
     {
      "color": "#EF4444",
@@ -2011,17 +2153,17 @@
      "end_time": null,
      "open": true,
      "owned": false,
-     "start_time": "2026-11-03T16:47:27",
+     "start_time": "2026-12-22T16:29:00",
      "subject_name": "Spanish",
      "subject_uid": "60699ff6-6b32-5cc2-bb89-ce695353b1db",
-     "uid": "cefd3b50-55f9-4497-a178-a10d39190b2c"
+     "uid": "05be8dcf-5dde-42b9-a4b7-736d9c0fdf33"
     }
    ],
    "recovery": null,
    "subject": {
     "archived": false,
     "color": "#3B82F6",
-    "created_at": "2026-11-03 16:47:27",
+    "created_at": "2026-12-22 16:29:00",
     "name": "Physics",
     "notes": "Mechanics and waves",
     "sort_order": 1,
@@ -2033,243 +2175,243 @@
   "topics": []
  },
  "weight.view": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "7810ee24-401f-4983-bd21-2f885c7076db",
+  "request_id": "117d7d6c-2678-4324-8660-cb2e143882fe",
   "result": {
    "axis": {
-    "end_label": "03 Nov",
+    "end_label": "22 Dec",
     "fallback_year": "2026",
-    "first": 739836.4057523148,
-    "last": 739923.4079513889,
-    "start_label": "08 Aug",
+    "first": 739885.3929398148,
+    "last": 739972.3951388889,
+    "start_label": "26 Sep",
     "years": []
    },
    "badge": {
     "delta": 0.6,
     "exact": 0.5630000000000024,
-    "from": "2026-10-07",
-    "to": "2026-11-03"
+    "from": "2026-11-25",
+    "to": "2026-12-22"
    },
    "historic": false,
    "points": [
     {
-     "measured_at": "2026-08-08T09:44:17",
+     "measured_at": "2026-09-26T09:25:50",
      "source": "scale",
-     "uid": "23cddeb1-092e-5d84-bfa3-53e2045b10eb",
-     "x": 739836.4057523148,
+     "uid": "e9a53637-4d5a-5a7e-a3c1-e94d6fb70fba",
+     "x": 739885.3929398148,
      "y": 78.977
     },
     {
-     "measured_at": "2026-08-11T09:47:20",
+     "measured_at": "2026-09-29T09:28:53",
      "source": "scale",
-     "uid": "1f684400-b8fa-5c1a-8c77-c7c154615571",
-     "x": 739839.4078703703,
+     "uid": "2e46f73b-f22d-573f-9785-6ee50cc9cb4a",
+     "x": 739888.3950578704,
      "y": 79.344
     },
     {
-     "measured_at": "2026-08-14T09:43:23",
+     "measured_at": "2026-10-02T09:24:56",
      "source": "scale",
-     "uid": "a98d7ff3-f7a5-5e8c-85ea-3b20508f17fb",
-     "x": 739842.4051273149,
+     "uid": "d5aec5dd-b463-59ec-8293-bcd09728d319",
+     "x": 739891.3923148148,
      "y": 79.026
     },
     {
-     "measured_at": "2026-08-17T09:46:26",
+     "measured_at": "2026-10-05T09:27:59",
      "source": "scale",
-     "uid": "739abef0-9be4-52fb-82b8-33d1697ae021",
-     "x": 739845.4072453703,
+     "uid": "b27b6d93-8b75-57b0-a93d-98451f1f726e",
+     "x": 739894.3944328703,
      "y": 79.393
     },
     {
-     "measured_at": "2026-08-20T09:42:18",
+     "measured_at": "2026-10-08T09:23:51",
      "source": "scale",
-     "uid": "826e9e9c-5fb1-567a-aff9-f68800ba830b",
-     "x": 739848.404375,
+     "uid": "79a6cc77-aff8-5933-9ffa-dbdb08bc2385",
+     "x": 739897.3915625,
      "y": 79.075
     },
     {
-     "measured_at": "2026-08-23T09:45:21",
+     "measured_at": "2026-10-11T09:26:54",
      "source": "scale",
-     "uid": "3e9cf21e-04d2-5d86-a7b8-ded2ea531385",
-     "x": 739851.4064930555,
+     "uid": "8b7fd447-1bfc-5431-ae51-ed4b6c5434f7",
+     "x": 739900.3936805555,
      "y": 79.442
     },
     {
-     "measured_at": "2026-08-26T09:41:24",
+     "measured_at": "2026-10-14T09:22:57",
      "source": "scale",
-     "uid": "b3cffe3b-87e1-5211-89e8-582a3b8d4d31",
-     "x": 739854.40375,
+     "uid": "5b5a4c50-8d06-53bf-9003-af7f512d86b5",
+     "x": 739903.3909375,
      "y": 79.809
     },
     {
-     "measured_at": "2026-08-29T09:44:27",
+     "measured_at": "2026-10-17T09:26:00",
      "source": "scale",
-     "uid": "210d2f7c-dba4-5889-be25-b346fff4f9b0",
-     "x": 739857.4058680555,
+     "uid": "6526bed5-749f-5ede-99ef-694552571fda",
+     "x": 739906.3930555555,
      "y": 79.491
     },
     {
-     "measured_at": "2026-09-01T09:47:19",
+     "measured_at": "2026-10-20T09:28:52",
      "source": "scale",
-     "uid": "31bc555f-7c69-5234-b366-2bd595e6965f",
-     "x": 739860.4078587963,
+     "uid": "8fbd33dc-3605-52a0-888a-739294ff7686",
+     "x": 739909.3950462963,
      "y": 79.858
     },
     {
-     "measured_at": "2026-09-04T09:43:22",
+     "measured_at": "2026-10-23T09:24:55",
      "source": "scale",
-     "uid": "bf16f56f-1dad-5378-9e37-3f9f469835d3",
-     "x": 739863.4051157407,
+     "uid": "bfcb15b5-a3ee-5193-8673-9a23d4c033bd",
+     "x": 739912.3923032407,
      "y": 79.54
     },
     {
-     "measured_at": "2026-09-07T09:46:25",
+     "measured_at": "2026-10-26T09:27:58",
      "source": "scale",
-     "uid": "8a591956-7196-5cd3-9f93-99be38679012",
-     "x": 739866.4072337963,
+     "uid": "76bef89c-a71b-5ec3-ade4-b601963f848b",
+     "x": 739915.3944212963,
      "y": 79.907
     },
     {
-     "measured_at": "2026-09-10T09:42:17",
+     "measured_at": "2026-10-29T09:23:50",
      "source": "scale",
-     "uid": "9f9e974f-196a-5f9e-8af2-fc1bb5d00b3a",
-     "x": 739869.4043634259,
+     "uid": "1c5adb26-f8c6-5bb8-b232-c956e3a328e2",
+     "x": 739918.3915509259,
      "y": 80.274
     },
     {
-     "measured_at": "2026-09-13T09:45:20",
+     "measured_at": "2026-11-01T09:26:53",
      "source": "scale",
-     "uid": "8eb4e665-5c62-51da-a706-3d78df8e8fb6",
-     "x": 739872.4064814815,
+     "uid": "48a0fc41-cc6d-5a31-9ff2-9372cbfca5da",
+     "x": 739921.3936689815,
      "y": 79.956
     },
     {
-     "measured_at": "2026-09-16T09:41:23",
+     "measured_at": "2026-11-04T09:22:56",
      "source": "scale",
-     "uid": "60f65797-ed7b-5522-86b1-9f286013bd49",
-     "x": 739875.4037384259,
+     "uid": "42b57336-e0ed-5066-995c-6e16eccb99d2",
+     "x": 739924.3909259259,
      "y": 80.323
     },
     {
-     "measured_at": "2026-09-19T09:44:26",
+     "measured_at": "2026-11-07T09:25:59",
      "source": "scale",
-     "uid": "9c106df7-2bd7-5edd-843c-49b49bc11592",
-     "x": 739878.4058564815,
+     "uid": "2ca79178-c269-593b-986d-8ba5a37a26be",
+     "x": 739927.3930439815,
      "y": 80.005
     },
     {
-     "measured_at": "2026-09-22T09:47:18",
+     "measured_at": "2026-11-10T09:28:51",
      "source": "scale",
-     "uid": "70aa55d3-7111-5d13-9b36-4c78e6bdbd16",
-     "x": 739881.4078472222,
+     "uid": "9dda5dd1-7b0d-59f4-b06f-01ca85bbab30",
+     "x": 739930.3950347222,
      "y": 80.372
     },
     {
-     "measured_at": "2026-09-25T09:43:21",
+     "measured_at": "2026-11-13T09:24:54",
      "source": "scale",
-     "uid": "2b364a24-82d5-5856-869b-4b2621fb438b",
-     "x": 739884.4051041667,
+     "uid": "0f6f5bab-b759-5fb7-923d-0a67cccb90d4",
+     "x": 739933.3922916667,
      "y": 80.739
     },
     {
-     "measured_at": "2026-09-28T09:46:24",
+     "measured_at": "2026-11-16T09:27:57",
      "source": "scale",
-     "uid": "0920fb13-eec5-5d34-9c80-7e4dfbbc8f63",
-     "x": 739887.4072222222,
+     "uid": "f88d091d-e581-5f39-bcbd-3fea90d1d5a6",
+     "x": 739936.3944097222,
      "y": 80.421
     },
     {
-     "measured_at": "2026-10-01T09:42:27",
+     "measured_at": "2026-11-19T09:24:00",
      "source": "scale",
-     "uid": "05043535-61af-5618-a987-4ed19c43812c",
-     "x": 739890.4044791666,
+     "uid": "3e23c475-3150-5131-94d4-c1406c0deb04",
+     "x": 739939.3916666667,
      "y": 80.788
     },
     {
-     "measured_at": "2026-10-04T09:45:19",
+     "measured_at": "2026-11-22T09:26:52",
      "source": "scale",
-     "uid": "1062c587-1c98-559c-a5f8-44c8e003673d",
-     "x": 739893.4064699074,
+     "uid": "3ab06da0-b55d-5caa-897e-f495ddb7af24",
+     "x": 739942.3936574074,
      "y": 80.47
     },
     {
-     "measured_at": "2026-10-07T09:41:22",
+     "measured_at": "2026-11-25T09:22:55",
      "source": "scale",
-     "uid": "3e9c75d9-ba62-5727-9733-918287a2cf41",
-     "x": 739896.4037268518,
+     "uid": "72112af9-4572-5d0e-8856-bddc43154e43",
+     "x": 739945.3909143518,
      "y": 80.837
     },
     {
-     "measured_at": "2026-10-10T09:44:25",
+     "measured_at": "2026-11-28T09:25:58",
      "source": "scale",
-     "uid": "0ca20ffb-cb0e-57dd-b45a-9df40b2e23ba",
-     "x": 739899.4058449074,
+     "uid": "2d7533ea-e238-5784-88c1-f066643cca73",
+     "x": 739948.3930324074,
      "y": 81.204
     },
     {
-     "measured_at": "2026-10-13T09:47:17",
+     "measured_at": "2026-12-01T09:28:50",
      "source": "scale",
-     "uid": "473c897a-8953-581f-b9f0-05c78b9b7953",
-     "x": 739902.4078356482,
+     "uid": "09d91c0e-462f-5ec7-91da-8927baea3624",
+     "x": 739951.3950231482,
      "y": 80.886
     },
     {
-     "measured_at": "2026-10-16T09:43:20",
+     "measured_at": "2026-12-04T09:24:53",
      "source": "scale",
-     "uid": "4cf9c8d2-b3b0-5b2e-931c-4655d1df38b8",
-     "x": 739905.4050925926,
+     "uid": "cb67de25-c84c-511f-ac5d-58bd4f1edd2e",
+     "x": 739954.3922800926,
      "y": 81.253
     },
     {
-     "measured_at": "2026-10-19T09:46:23",
+     "measured_at": "2026-12-07T09:27:56",
      "source": "scale",
-     "uid": "c38d856b-c183-5634-8382-72b8601a3c26",
-     "x": 739908.4072106482,
+     "uid": "8293e449-e9d4-52ec-9bdd-2002393e4b73",
+     "x": 739957.3943981482,
      "y": 80.935
     },
     {
-     "measured_at": "2026-10-22T09:42:26",
+     "measured_at": "2026-12-10T09:23:59",
      "source": "scale",
-     "uid": "bfe708bc-561c-5ea2-925a-5c281616616d",
-     "x": 739911.4044675926,
+     "uid": "7201e599-2183-59c9-b83d-ed76f21fd949",
+     "x": 739960.3916550926,
      "y": 81.302
     },
     {
-     "measured_at": "2026-10-25T09:45:18",
+     "measured_at": "2026-12-13T09:26:51",
      "source": "scale",
-     "uid": "54150da0-7a8f-5c7c-8e7e-3f984c379eaf",
-     "x": 739914.4064583334,
+     "uid": "935574be-4963-5ab4-b2fd-aa4258bd41b8",
+     "x": 739963.3936458334,
      "y": 81.669
     },
     {
-     "measured_at": "2026-10-28T09:41:21",
+     "measured_at": "2026-12-16T09:22:54",
      "source": "scale",
-     "uid": "02a1560f-540d-5263-95df-a4f6e246f5f3",
-     "x": 739917.4037152778,
+     "uid": "bfaa3333-cf36-5294-a013-1bec09b35f58",
+     "x": 739966.3909027778,
      "y": 81.351
     },
     {
-     "measured_at": "2026-10-31T09:44:24",
+     "measured_at": "2026-12-19T09:25:57",
      "source": "scale",
-     "uid": "60bd1d29-94fa-5004-97e3-d33f522bd58e",
-     "x": 739920.4058333334,
+     "uid": "4313e1d9-08a4-5e05-b2af-4ac3909ba567",
+     "x": 739969.3930208334,
      "y": 81.718
     },
     {
-     "measured_at": "2026-11-03T07:30:27",
+     "measured_at": "2026-12-22T07:30:00",
      "source": "manual",
-     "uid": "a24fad76-902f-4455-a48a-382b585346a8",
-     "x": 739923.3128125,
+     "uid": "900b5559-9807-4d5e-9d94-4b5315c52381",
+     "x": 739972.3125,
      "y": 78.6
     },
     {
-     "measured_at": "2026-11-03T09:47:27",
+     "measured_at": "2026-12-22T09:29:00",
      "source": "scale",
-     "uid": "564cf37c-a9ea-5979-b8eb-6e94efcfe60b",
-     "x": 739923.4079513889,
+     "uid": "9031dbde-cc67-5a01-8d02-e2a9f6c02c2b",
+     "x": 739972.3951388889,
      "y": 81.4
     }
    ],
@@ -2277,330 +2419,330 @@
    "rows": [
     {
      "change": 2.8000000000000114,
-     "created_at": "2026-11-03T17:47:27.708347",
-     "measured_at": "2026-11-03T09:47:27",
+     "created_at": "2026-12-22T17:29:00.633725",
+     "measured_at": "2026-12-22T09:29:00",
      "source": "scale",
-     "uid": "564cf37c-a9ea-5979-b8eb-6e94efcfe60b",
+     "uid": "9031dbde-cc67-5a01-8d02-e2a9f6c02c2b",
      "weight_kg": 81.4
     },
     {
      "change": -3.118000000000009,
-     "created_at": "2026-11-03 16:47:27",
-     "measured_at": "2026-11-03T07:30:27",
+     "created_at": "2026-12-22 16:29:00",
+     "measured_at": "2026-12-22T07:30:00",
      "source": "manual",
-     "uid": "a24fad76-902f-4455-a48a-382b585346a8",
+     "uid": "900b5559-9807-4d5e-9d94-4b5315c52381",
      "weight_kg": 78.6
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708360",
-     "measured_at": "2026-10-31T09:44:24",
+     "created_at": "2026-12-22T17:29:00.633738",
+     "measured_at": "2026-12-19T09:25:57",
      "source": "scale",
-     "uid": "60bd1d29-94fa-5004-97e3-d33f522bd58e",
+     "uid": "4313e1d9-08a4-5e05-b2af-4ac3909ba567",
      "weight_kg": 81.718
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708368",
-     "measured_at": "2026-10-28T09:41:21",
+     "created_at": "2026-12-22T17:29:00.633745",
+     "measured_at": "2026-12-16T09:22:54",
      "source": "scale",
-     "uid": "02a1560f-540d-5263-95df-a4f6e246f5f3",
+     "uid": "bfaa3333-cf36-5294-a013-1bec09b35f58",
      "weight_kg": 81.351
     },
     {
      "change": 0.3669999999999902,
-     "created_at": "2026-11-03T17:47:27.708373",
-     "measured_at": "2026-10-25T09:45:18",
+     "created_at": "2026-12-22T17:29:00.633751",
+     "measured_at": "2026-12-13T09:26:51",
      "source": "scale",
-     "uid": "54150da0-7a8f-5c7c-8e7e-3f984c379eaf",
+     "uid": "935574be-4963-5ab4-b2fd-aa4258bd41b8",
      "weight_kg": 81.669
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708379",
-     "measured_at": "2026-10-22T09:42:26",
+     "created_at": "2026-12-22T17:29:00.633757",
+     "measured_at": "2026-12-10T09:23:59",
      "source": "scale",
-     "uid": "bfe708bc-561c-5ea2-925a-5c281616616d",
+     "uid": "7201e599-2183-59c9-b83d-ed76f21fd949",
      "weight_kg": 81.302
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708384",
-     "measured_at": "2026-10-19T09:46:23",
+     "created_at": "2026-12-22T17:29:00.633763",
+     "measured_at": "2026-12-07T09:27:56",
      "source": "scale",
-     "uid": "c38d856b-c183-5634-8382-72b8601a3c26",
+     "uid": "8293e449-e9d4-52ec-9bdd-2002393e4b73",
      "weight_kg": 80.935
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708390",
-     "measured_at": "2026-10-16T09:43:20",
+     "created_at": "2026-12-22T17:29:00.633768",
+     "measured_at": "2026-12-04T09:24:53",
      "source": "scale",
-     "uid": "4cf9c8d2-b3b0-5b2e-931c-4655d1df38b8",
+     "uid": "cb67de25-c84c-511f-ac5d-58bd4f1edd2e",
      "weight_kg": 81.253
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708395",
-     "measured_at": "2026-10-13T09:47:17",
+     "created_at": "2026-12-22T17:29:00.633774",
+     "measured_at": "2026-12-01T09:28:50",
      "source": "scale",
-     "uid": "473c897a-8953-581f-b9f0-05c78b9b7953",
+     "uid": "09d91c0e-462f-5ec7-91da-8927baea3624",
      "weight_kg": 80.886
     },
     {
      "change": 0.3669999999999902,
-     "created_at": "2026-11-03T17:47:27.708400",
-     "measured_at": "2026-10-10T09:44:25",
+     "created_at": "2026-12-22T17:29:00.633779",
+     "measured_at": "2026-11-28T09:25:58",
      "source": "scale",
-     "uid": "0ca20ffb-cb0e-57dd-b45a-9df40b2e23ba",
+     "uid": "2d7533ea-e238-5784-88c1-f066643cca73",
      "weight_kg": 81.204
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708405",
-     "measured_at": "2026-10-07T09:41:22",
+     "created_at": "2026-12-22T17:29:00.633784",
+     "measured_at": "2026-11-25T09:22:55",
      "source": "scale",
-     "uid": "3e9c75d9-ba62-5727-9733-918287a2cf41",
+     "uid": "72112af9-4572-5d0e-8856-bddc43154e43",
      "weight_kg": 80.837
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708410",
-     "measured_at": "2026-10-04T09:45:19",
+     "created_at": "2026-12-22T17:29:00.633789",
+     "measured_at": "2026-11-22T09:26:52",
      "source": "scale",
-     "uid": "1062c587-1c98-559c-a5f8-44c8e003673d",
+     "uid": "3ab06da0-b55d-5caa-897e-f495ddb7af24",
      "weight_kg": 80.47
     },
     {
      "change": 0.3669999999999902,
-     "created_at": "2026-11-03T17:47:27.708415",
-     "measured_at": "2026-10-01T09:42:27",
+     "created_at": "2026-12-22T17:29:00.633795",
+     "measured_at": "2026-11-19T09:24:00",
      "source": "scale",
-     "uid": "05043535-61af-5618-a987-4ed19c43812c",
+     "uid": "3e23c475-3150-5131-94d4-c1406c0deb04",
      "weight_kg": 80.788
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708420",
-     "measured_at": "2026-09-28T09:46:24",
+     "created_at": "2026-12-22T17:29:00.633800",
+     "measured_at": "2026-11-16T09:27:57",
      "source": "scale",
-     "uid": "0920fb13-eec5-5d34-9c80-7e4dfbbc8f63",
+     "uid": "f88d091d-e581-5f39-bcbd-3fea90d1d5a6",
      "weight_kg": 80.421
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708425",
-     "measured_at": "2026-09-25T09:43:21",
+     "created_at": "2026-12-22T17:29:00.633805",
+     "measured_at": "2026-11-13T09:24:54",
      "source": "scale",
-     "uid": "2b364a24-82d5-5856-869b-4b2621fb438b",
+     "uid": "0f6f5bab-b759-5fb7-923d-0a67cccb90d4",
      "weight_kg": 80.739
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708430",
-     "measured_at": "2026-09-22T09:47:18",
+     "created_at": "2026-12-22T17:29:00.633810",
+     "measured_at": "2026-11-10T09:28:51",
      "source": "scale",
-     "uid": "70aa55d3-7111-5d13-9b36-4c78e6bdbd16",
+     "uid": "9dda5dd1-7b0d-59f4-b06f-01ca85bbab30",
      "weight_kg": 80.372
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708435",
-     "measured_at": "2026-09-19T09:44:26",
+     "created_at": "2026-12-22T17:29:00.633815",
+     "measured_at": "2026-11-07T09:25:59",
      "source": "scale",
-     "uid": "9c106df7-2bd7-5edd-843c-49b49bc11592",
+     "uid": "2ca79178-c269-593b-986d-8ba5a37a26be",
      "weight_kg": 80.005
     },
     {
      "change": 0.3669999999999902,
-     "created_at": "2026-11-03T17:47:27.708440",
-     "measured_at": "2026-09-16T09:41:23",
+     "created_at": "2026-12-22T17:29:00.633820",
+     "measured_at": "2026-11-04T09:22:56",
      "source": "scale",
-     "uid": "60f65797-ed7b-5522-86b1-9f286013bd49",
+     "uid": "42b57336-e0ed-5066-995c-6e16eccb99d2",
      "weight_kg": 80.323
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708445",
-     "measured_at": "2026-09-13T09:45:20",
+     "created_at": "2026-12-22T17:29:00.633825",
+     "measured_at": "2026-11-01T09:26:53",
      "source": "scale",
-     "uid": "8eb4e665-5c62-51da-a706-3d78df8e8fb6",
+     "uid": "48a0fc41-cc6d-5a31-9ff2-9372cbfca5da",
      "weight_kg": 79.956
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708450",
-     "measured_at": "2026-09-10T09:42:17",
+     "created_at": "2026-12-22T17:29:00.633833",
+     "measured_at": "2026-10-29T09:23:50",
      "source": "scale",
-     "uid": "9f9e974f-196a-5f9e-8af2-fc1bb5d00b3a",
+     "uid": "1c5adb26-f8c6-5bb8-b232-c956e3a328e2",
      "weight_kg": 80.274
     },
     {
      "change": 0.3669999999999902,
-     "created_at": "2026-11-03T17:47:27.708455",
-     "measured_at": "2026-09-07T09:46:25",
+     "created_at": "2026-12-22T17:29:00.633840",
+     "measured_at": "2026-10-26T09:27:58",
      "source": "scale",
-     "uid": "8a591956-7196-5cd3-9f93-99be38679012",
+     "uid": "76bef89c-a71b-5ec3-ade4-b601963f848b",
      "weight_kg": 79.907
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708460",
-     "measured_at": "2026-09-04T09:43:22",
+     "created_at": "2026-12-22T17:29:00.633848",
+     "measured_at": "2026-10-23T09:24:55",
      "source": "scale",
-     "uid": "bf16f56f-1dad-5378-9e37-3f9f469835d3",
+     "uid": "bfcb15b5-a3ee-5193-8673-9a23d4c033bd",
      "weight_kg": 79.54
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708465",
-     "measured_at": "2026-09-01T09:47:19",
+     "created_at": "2026-12-22T17:29:00.633856",
+     "measured_at": "2026-10-20T09:28:52",
      "source": "scale",
-     "uid": "31bc555f-7c69-5234-b366-2bd595e6965f",
+     "uid": "8fbd33dc-3605-52a0-888a-739294ff7686",
      "weight_kg": 79.858
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708470",
-     "measured_at": "2026-08-29T09:44:27",
+     "created_at": "2026-12-22T17:29:00.633863",
+     "measured_at": "2026-10-17T09:26:00",
      "source": "scale",
-     "uid": "210d2f7c-dba4-5889-be25-b346fff4f9b0",
+     "uid": "6526bed5-749f-5ede-99ef-694552571fda",
      "weight_kg": 79.491
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708475",
-     "measured_at": "2026-08-26T09:41:24",
+     "created_at": "2026-12-22T17:29:00.633871",
+     "measured_at": "2026-10-14T09:22:57",
      "source": "scale",
-     "uid": "b3cffe3b-87e1-5211-89e8-582a3b8d4d31",
+     "uid": "5b5a4c50-8d06-53bf-9003-af7f512d86b5",
      "weight_kg": 79.809
     },
     {
      "change": 0.3669999999999902,
-     "created_at": "2026-11-03T17:47:27.708479",
-     "measured_at": "2026-08-23T09:45:21",
+     "created_at": "2026-12-22T17:29:00.633878",
+     "measured_at": "2026-10-11T09:26:54",
      "source": "scale",
-     "uid": "3e9cf21e-04d2-5d86-a7b8-ded2ea531385",
+     "uid": "8b7fd447-1bfc-5431-ae51-ed4b6c5434f7",
      "weight_kg": 79.442
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708484",
-     "measured_at": "2026-08-20T09:42:18",
+     "created_at": "2026-12-22T17:29:00.633886",
+     "measured_at": "2026-10-08T09:23:51",
      "source": "scale",
-     "uid": "826e9e9c-5fb1-567a-aff9-f68800ba830b",
+     "uid": "79a6cc77-aff8-5933-9ffa-dbdb08bc2385",
      "weight_kg": 79.075
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708489",
-     "measured_at": "2026-08-17T09:46:26",
+     "created_at": "2026-12-22T17:29:00.633894",
+     "measured_at": "2026-10-05T09:27:59",
      "source": "scale",
-     "uid": "739abef0-9be4-52fb-82b8-33d1697ae021",
+     "uid": "b27b6d93-8b75-57b0-a93d-98451f1f726e",
      "weight_kg": 79.393
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708495",
-     "measured_at": "2026-08-14T09:43:23",
+     "created_at": "2026-12-22T17:29:00.633899",
+     "measured_at": "2026-10-02T09:24:56",
      "source": "scale",
-     "uid": "a98d7ff3-f7a5-5e8c-85ea-3b20508f17fb",
+     "uid": "d5aec5dd-b463-59ec-8293-bcd09728d319",
      "weight_kg": 79.026
     },
     {
      "change": 0.3669999999999902,
-     "created_at": "2026-11-03T17:47:27.708499",
-     "measured_at": "2026-08-11T09:47:20",
+     "created_at": "2026-12-22T17:29:00.633905",
+     "measured_at": "2026-09-29T09:28:53",
      "source": "scale",
-     "uid": "1f684400-b8fa-5c1a-8c77-c7c154615571",
+     "uid": "2e46f73b-f22d-573f-9785-6ee50cc9cb4a",
      "weight_kg": 79.344
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708504",
-     "measured_at": "2026-08-08T09:44:17",
+     "created_at": "2026-12-22T17:29:00.633911",
+     "measured_at": "2026-09-26T09:25:50",
      "source": "scale",
-     "uid": "23cddeb1-092e-5d84-bfa3-53e2045b10eb",
+     "uid": "e9a53637-4d5a-5a7e-a3c1-e94d6fb70fba",
      "weight_kg": 78.977
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708509",
-     "measured_at": "2026-08-05T09:41:25",
+     "created_at": "2026-12-22T17:29:00.633919",
+     "measured_at": "2026-09-23T09:22:58",
      "source": "scale",
-     "uid": "1b0337e6-783c-53af-8399-54c82e23df89",
+     "uid": "122d2d3e-3f86-5227-b682-4b5884747ba3",
      "weight_kg": 78.61
     },
     {
      "change": 0.3669999999999902,
-     "created_at": "2026-11-03T17:47:27.708514",
-     "measured_at": "2026-08-02T09:45:22",
+     "created_at": "2026-12-22T17:29:00.633926",
+     "measured_at": "2026-09-20T09:26:55",
      "source": "scale",
-     "uid": "a4e58de0-d9b4-5c35-b3eb-bd8a2f7ece5b",
+     "uid": "548de63a-f4da-50d0-9d8c-ee996faf0f62",
      "weight_kg": 78.928
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708519",
-     "measured_at": "2026-07-30T09:42:19",
+     "created_at": "2026-12-22T17:29:00.633934",
+     "measured_at": "2026-09-17T09:23:52",
      "source": "scale",
-     "uid": "dcd164d3-d9a4-596f-8ecd-ab93b39dc0f5",
+     "uid": "a59eef13-d028-50ff-a106-b1cb07e7e59f",
      "weight_kg": 78.561
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708524",
-     "measured_at": "2026-07-27T09:46:27",
+     "created_at": "2026-12-22T17:29:00.633942",
+     "measured_at": "2026-09-14T09:28:00",
      "source": "scale",
-     "uid": "f058181b-315c-58d5-bd29-995c48e29a4f",
+     "uid": "65a9a225-2a92-52c8-bab9-934054337218",
      "weight_kg": 78.879
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708529",
-     "measured_at": "2026-07-24T09:43:24",
+     "created_at": "2026-12-22T17:29:00.633950",
+     "measured_at": "2026-09-11T09:24:57",
      "source": "scale",
-     "uid": "17867f67-5ef3-5eaa-b867-62df97161cbf",
+     "uid": "f2c81882-5b3a-56cd-b122-9adf1a3cca5c",
      "weight_kg": 78.512
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708534",
-     "measured_at": "2026-07-21T09:47:21",
+     "created_at": "2026-12-22T17:29:00.633957",
+     "measured_at": "2026-09-08T09:28:54",
      "source": "scale",
-     "uid": "cdca5287-0089-5e8a-9017-1d069e535870",
+     "uid": "4990fb4b-63c5-5829-9084-628ffb6e9ea0",
      "weight_kg": 78.145
     },
     {
      "change": 0.3669999999999902,
-     "created_at": "2026-11-03T17:47:27.708539",
-     "measured_at": "2026-07-18T09:44:18",
+     "created_at": "2026-12-22T17:29:00.633965",
+     "measured_at": "2026-09-05T09:25:51",
      "source": "scale",
-     "uid": "dd11cb14-0a71-5f45-830e-fa33a1d93784",
+     "uid": "0d373841-f585-5484-8248-1030c3726074",
      "weight_kg": 78.463
     },
     {
      "change": -0.31799999999999784,
-     "created_at": "2026-11-03T17:47:27.708544",
-     "measured_at": "2026-07-15T09:41:26",
+     "created_at": "2026-12-22T17:29:00.633973",
+     "measured_at": "2026-09-02T09:22:59",
      "source": "scale",
-     "uid": "8d53c4db-39c2-575b-82d8-3c160a7edb5d",
+     "uid": "54a16935-dc9b-5f81-b612-35fb957e023d",
      "weight_kg": 78.096
     },
     {
      "change": 0.36700000000000443,
-     "created_at": "2026-11-03T17:47:27.708548",
-     "measured_at": "2026-07-12T09:45:23",
+     "created_at": "2026-12-22T17:29:00.633979",
+     "measured_at": "2026-08-30T09:26:56",
      "source": "scale",
-     "uid": "f64e3c6b-d3f9-5328-bd38-68dbb3bc8809",
+     "uid": "e97bcbb6-ea24-563a-8710-f419d5a555b9",
      "weight_kg": 78.414
     },
     {
      "change": null,
-     "created_at": "2026-11-03T17:47:27.708553",
-     "measured_at": "2026-07-09T09:42:20",
+     "created_at": "2026-12-22T17:29:00.633984",
+     "measured_at": "2026-08-27T09:23:53",
      "source": "scale",
-     "uid": "01236aa0-4acb-5959-a741-a96b0271d385",
+     "uid": "e070f4d9-d6eb-5ce3-b9c4-1c0dbe2d7ee7",
      "weight_kg": 78.047
     }
    ],
@@ -2613,127 +2755,127 @@
    },
    "trend": [
     [
-     739836.4057523148,
+     739885.3929398148,
      78.977
     ],
     [
-     739839.4078703703,
+     739888.3950578704,
      79.344
     ],
     [
-     739842.4051273149,
+     739891.3923148148,
      79.026
     ],
     [
-     739845.4072453703,
+     739894.3944328703,
      79.393
     ],
     [
-     739848.404375,
+     739897.3915625,
      79.075
     ],
     [
-     739851.4064930555,
+     739900.3936805555,
      79.442
     ],
     [
-     739854.40375,
+     739903.3909375,
      79.809
     ],
     [
-     739857.4058680555,
+     739906.3930555555,
      79.491
     ],
     [
-     739860.4078587963,
+     739909.3950462963,
      79.858
     ],
     [
-     739863.4051157407,
+     739912.3923032407,
      79.54
     ],
     [
-     739866.4072337963,
+     739915.3944212963,
      79.907
     ],
     [
-     739869.4043634259,
+     739918.3915509259,
      80.274
     ],
     [
-     739872.4064814815,
+     739921.3936689815,
      79.956
     ],
     [
-     739875.4037384259,
+     739924.3909259259,
      80.323
     ],
     [
-     739878.4058564815,
+     739927.3930439815,
      80.005
     ],
     [
-     739881.4078472222,
+     739930.3950347222,
      80.372
     ],
     [
-     739884.4051041667,
+     739933.3922916667,
      80.739
     ],
     [
-     739887.4072222222,
+     739936.3944097222,
      80.421
     ],
     [
-     739890.4044791666,
+     739939.3916666667,
      80.788
     ],
     [
-     739893.4064699074,
+     739942.3936574074,
      80.47
     ],
     [
-     739896.4037268518,
+     739945.3909143518,
      80.837
     ],
     [
-     739899.4058449074,
+     739948.3930324074,
      81.204
     ],
     [
-     739902.4078356482,
+     739951.3950231482,
      80.886
     ],
     [
-     739905.4050925926,
+     739954.3922800926,
      81.253
     ],
     [
-     739908.4072106482,
+     739957.3943981482,
      80.935
     ],
     [
-     739911.4044675926,
+     739960.3916550926,
      81.302
     ],
     [
-     739914.4064583334,
+     739963.3936458334,
      81.669
     ],
     [
-     739917.4037152778,
+     739966.3909027778,
      81.351
     ],
     [
-     739920.4058333334,
+     739969.3930208334,
      81.718
     ],
     [
-     739923.3128125,
+     739972.3125,
      78.6
     ],
     [
-     739923.4079513889,
+     739972.3951388889,
      81.4
     ]
    ]
@@ -2742,16 +2884,16 @@
   "topics": []
  },
  "widget.goals": {
-  "engine_instance": "fdfe12e6-2987-413e-97ce-e732fb0cb938",
+  "engine_instance": "55afe876-7eb8-4b83-bb45-11fe7d9fc67f",
   "kind": "response",
   "outcome": "ok",
   "protocol_version": 1,
-  "request_id": "1befad9a-c566-4358-b3ff-46248886ba44",
+  "request_id": "0fcd2aa6-c68f-4bc5-88bb-16288464da88",
   "result": {
-   "captured_at": "2026-11-03T17:47:27.716537",
+   "captured_at": "2026-12-22T17:29:00.641296",
    "goals": [
     {
-     "deadline_label": "15 Nov",
+     "deadline_label": "15 Nov 2026",
      "done_milestones": 1,
      "focused": true,
      "title": "Submit thesis chapter",
@@ -2759,7 +2901,7 @@
      "uid": "dbb2e404-edeb-5f4b-97a9-937c8de0f306"
     },
     {
-     "deadline_label": "01 Dec",
+     "deadline_label": "01 Dec 2026",
      "done_milestones": 0,
      "focused": false,
      "title": "Renew passport",
@@ -2784,7 +2926,7 @@
     }
    ],
    "total_count": 5,
-   "updated_label": "03 Nov 17:47",
+   "updated_label": "22 Dec 2026 17:29",
    "version": 1
   },
   "revision": 0,

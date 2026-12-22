@@ -39,6 +39,7 @@ struct PageHost: View {
             case .subjects: SubjectsPage(app: app, store: app.subjects)
             case .graphs: GraphsPage(app: app, store: app.graphs)
             case .weight: WeightPage(app: app, store: app.weight)
+            case .insights: InsightsPage(app: app, store: app.insights)
             }
         }
     }
