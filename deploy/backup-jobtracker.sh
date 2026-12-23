@@ -30,3 +30,5 @@ PY
 
 gzip -f "$DEST"
 find "$OUT" -name 'jobtracker-*.db.gz' -mtime +30 -delete
+# A failed gzip (full disk) leaves the uncompressed copy behind.
+find "$OUT" -name 'jobtracker-*.db' -mtime +30 -delete

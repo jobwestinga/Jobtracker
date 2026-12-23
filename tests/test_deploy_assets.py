@@ -1,7 +1,12 @@
 """Release filters must ship web modules while excluding private inputs."""
+import gzip
+import os
 from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
+import sys
+import time
 
 import pytest
 
@@ -50,3 +55,30 @@ def test_deployment_filter_drops_exports_backups_and_databases_left_in_the_tree(
         assert not (target / name).exists(), name
     assert (target / "web/manifest.webmanifest").is_file()
     assert (target / "web/app.js").is_file()
+
+
+def test_server_backup_removes_only_expired_copies_including_uncompressed_leftovers(tmp_path):
+    for folder in ("data", "backups", "venv/bin"):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / "venv/bin/python").symlink_to(sys.executable)
+    with sqlite3.connect(tmp_path / "data/jobtracker.db") as conn:
+        conn.execute("CREATE TABLE sample(value)")
+        conn.execute("INSERT INTO sample VALUES (42)")
+    conn.close()
+    backups = tmp_path / "backups"
+    ages = {"jobtracker-20260101-030000.db": 40, "jobtracker-20260102-030000.db.gz": 40,
+            "jobtracker-20260201-030000.db": 5, "jobtracker-20260202-030000.db.gz": 5, "unrelated.db": 40}
+    for name, days in ages.items():
+        (backups / name).write_text("synthetic fixture")
+        os.utime(backups / name, (time.time() - days * 86400,) * 2)
+    subprocess.run(["bash", str(ROOT / "deploy/backup-jobtracker.sh")], check=True, capture_output=True,
+                   env={**os.environ, "JT_ROOT": str(tmp_path)})
+    left = {path.name for path in backups.iterdir()}
+    kept = {"jobtracker-20260201-030000.db", "jobtracker-20260202-030000.db.gz", "unrelated.db"}
+    assert left & set(ages) == kept
+    (new,) = left - kept
+    assert new.endswith(".db.gz")
+    (tmp_path / "restored.db").write_bytes(gzip.decompress((backups / new).read_bytes()))
+    restored = sqlite3.connect(tmp_path / "restored.db")
+    assert restored.execute("SELECT value FROM sample").fetchone() == (42,)
+    restored.close()
