@@ -608,6 +608,34 @@ def test_weight_view_short_range_fits_whole_history_loess(engine, database):
     assert max_diff > 0.2
 
 
+def test_weight_view_short_range_keeps_sparse_trend_to_its_visible_edges(engine, database):
+    today = datetime.now().replace(hour=7, minute=0, second=0, microsecond=0)
+    # Linear historic readings give a linear interpolant. The last two readings
+    # are closer together than the sample spacing over the whole history.
+    assert database._weights.import_rows([
+        {"measured_at": (today - timedelta(days=days)).isoformat(),
+         "weight_kg": 80 + days / 1000, "source": "historic"}
+        for days in (7300, 5, 0)
+    ])["imported"] == 3
+
+    view = engine.ok("weight.view", {"range": "30", "smoothing": "loess", "historic": True})
+    assert [x for x, _ in view["trend"]] == [point["x"] for point in view["points"]]
+    assert [y for _, y in view["trend"]] == pytest.approx([80.005, 80])
+
+
+def test_weight_view_rolling_mean_counts_each_reading_at_shared_timestamps(engine, database):
+    today = datetime.now().replace(hour=7, minute=0, second=0, microsecond=0)
+    assert database._weights.import_rows([
+        {"measured_at": (today - timedelta(days=days)).isoformat(),
+         "weight_kg": weight, "source": source}
+        for days, weight, source in ((7, 76, "scale"), (7, 80, "manual"),
+                                     (6, 82, "scale"), (0, 84, "scale"))
+    ])["imported"] == 4
+
+    view = engine.ok("weight.view", {"range": "30", "smoothing": "mean7"})
+    assert [y for _, y in view["trend"]] == pytest.approx([78, (76 + 80 + 82) / 3, 83])
+
+
 def test_backup_export_writes_complete_files_and_import_merges_atomically(synced_engine, tmp_path):
     import json
     import zipfile

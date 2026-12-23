@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import math
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from datetime import date
+from operator import attrgetter
 
 from . import timeutils
 
@@ -34,7 +36,12 @@ def points_for(rows, *, start=None, end=None, historic=False):
         if (not historic and row.get("source") == "historic") or (start and moment.date() < start) or (end and moment.date() > end):
             continue
         clock = moment.hour * 3600 + moment.minute * 60 + moment.second + moment.microsecond / 1e6
-        points.append(WeightPoint(moment.toordinal() + clock / 86400, value, row))
+        ordinal = moment.toordinal()
+        x = ordinal + clock / 86400
+        # A floating-point ordinal can round the last microseconds into tomorrow.
+        if x == ordinal + 1:
+            x = math.nextafter(x, ordinal)
+        points.append(WeightPoint(x, value, row))
     return sorted(points, key=lambda point: point.x)
 
 
@@ -103,7 +110,9 @@ def loess(points, span=0.04):
 
 def rolling_mean(points, days=7):
     """Average actual readings in a calendar window; missing days add nothing."""
-    values, result = _unique(points), []
+    values = sorted((p for p in points if math.isfinite(p.x) and math.isfinite(p.y)),
+                    key=attrgetter("x"))
+    result = []
     left, total = 0, 0.0
     for right, point in enumerate(values):
         total += point.y
@@ -111,7 +120,12 @@ def rolling_mean(points, days=7):
         while left < right and math.floor(values[left].x) < cutoff:
             total -= values[left].y
             left += 1
-        result.append(WeightPoint(point.x, total / (right - left + 1)))
+        fitted = WeightPoint(point.x, total / (right - left + 1))
+        # Count every reading while emitting a single plotted point per timestamp.
+        if result and result[-1].x == point.x:
+            result[-1] = fitted
+        else:
+            result.append(fitted)
     return result
 
 
@@ -167,10 +181,26 @@ def trend_for(points, mode="loess", span=0.04):
 
 
 def trend_between(trend, x0: float, x1: float) -> list[WeightPoint]:
-    """Visible stretch of a whole-history trend inside [x0, x1]."""
+    """Clip the fitted polyline to [x0, x1], including partial segments."""
     if not trend or not math.isfinite(x0) or not math.isfinite(x1) or x0 > x1:
         return []
-    return [point for point in trend if x0 <= point.x <= x1]
+    x0, x1 = max(x0, trend[0].x), min(x1, trend[-1].x)
+    if x0 > x1:
+        return []
+
+    def interpolate(left, right, x):
+        t = (x - left.x) / (right.x - left.x)
+        return WeightPoint(x, left.y + t * (right.y - left.y))
+
+    first = bisect_left(trend, x0, key=attrgetter("x"))
+    last = bisect_right(trend, x1, key=attrgetter("x"))
+    visible = []
+    if trend[first].x > x0:
+        visible.append(interpolate(trend[first - 1], trend[first], x0))
+    visible.extend(trend[first:last])
+    if x1 > x0 and trend[last - 1].x < x1:
+        visible.append(interpolate(trend[last - 1], trend[last], x1))
+    return visible
 
 
 def thirty_day_change(rows, latest: date, *, historic=False) -> dict | None:

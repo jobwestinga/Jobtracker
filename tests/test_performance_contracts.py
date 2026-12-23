@@ -12,6 +12,7 @@ chattier, which is exactly the kind of regression nothing else would catch.
 
 import uuid
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 
@@ -25,7 +26,7 @@ from jobtracker.services.tracker_service import TrackerService  # noqa: E402
 from jobtracker.sync import state  # noqa: E402
 from jobtracker.sync.engine import SyncEngine, SyncResult  # noqa: E402
 from server import app as app_module  # noqa: E402
-from server import auth  # noqa: E402
+from server import auth, feed  # noqa: E402
 from tests.support.sync import InProcessClient  # noqa: E402
 
 TestClient = fastapi_testclient.TestClient
@@ -309,6 +310,90 @@ def test_the_range_query_uses_the_start_time_index(database, service):
     ).fetchall()
     assert "idx_sessions_start_time" in " ".join(str(r[3]) for r in plan)
 
+
+def _add_synthetic_session_history(database):
+    connection = database.connection
+    subject = database.add_subject("Synthetic history", "#123456", "")
+    with database.atomic():
+        connection.execute(
+            """
+            WITH RECURSIVE n(i) AS (VALUES(0) UNION ALL SELECT i+1 FROM n WHERE i < 19999)
+            INSERT INTO sessions(task_id, start_time, end_time, duration_seconds)
+            SELECT ?, datetime('2020-01-01', '+' || i || ' hours'),
+                   datetime('2020-01-01', '+' || i || ' hours', '+30 minutes'), 1800
+            FROM n
+            """,
+            (subject.id,),
+        )
+    connection.execute("ANALYZE")
+    return database.get_session(20_000)
+
+
+@pytest.mark.parametrize("op", ["upsert", "delete"])
+def test_one_session_pull_does_bounded_sqlite_work(database, op):
+    session = _add_synthetic_session_history(database)
+    connection = database.connection
+    change = {"op": op, "table": "sessions", "uid": session.uid, "seq": 1}
+    if op == "upsert":
+        row = dict(connection.execute("SELECT * FROM sessions WHERE id = ?", (session.id,)).fetchone())
+        row["duration_seconds"] = 1801
+        change["row"] = sync_policy.to_wire(database, "sessions", row)
+    response = {"changes": [change], "seq": 1}
+    engine = SyncEngine(database, SimpleNamespace(pull=lambda cursor: response))
+    result = SyncResult()
+    work = 0
+
+    def count_work():
+        nonlocal work
+        work += 100
+        return 0
+
+    connection.set_progress_handler(count_work, 100)
+    try:
+        assert engine.pull(result)
+    finally:
+        connection.set_progress_handler(None, 0)
+
+    assert state.last_seq(connection) == 1
+    changed = database.get_session(session.id)
+    if op == "upsert":
+        assert (result.applied, result.deleted) == (1, 0)
+        assert changed.duration_seconds == 1801
+    else:
+        assert (result.applied, result.deleted) == (0, 1)
+        assert changed is None
+    assert work < 1_000, f"Single-session {op} pull used about {work} SQLite instructions"
+
+
+def test_feed_work_depends_on_cursor_and_page_size(database):
+    connection = database.connection
+    feed.install(connection)
+    uid = _add_synthetic_session_history(database).uid
+    head = feed.current_seq(connection)
+    with database.atomic():
+        connection.execute("UPDATE sessions SET duration_seconds = 1801 WHERE uid = ?", (uid,))
+        connection.execute("UPDATE sessions SET duration_seconds = 1802 WHERE uid = ?", (uid,))
+    new_head = feed.current_seq(connection)
+    work = 0
+
+    def count_work():
+        nonlocal work
+        work += 100
+        return 0
+
+    connection.set_progress_handler(count_work, 100)
+    try:
+        first_page, first_cursor = feed.changes_since(database, 0, limit=10)
+        changes, cursor = feed.changes_since(database, head)
+        quiet, quiet_cursor = feed.changes_since(database, cursor)
+    finally:
+        connection.set_progress_handler(None, 0)
+    assert len(first_page) == 10
+    assert first_cursor == first_page[-1]["seq"] < head
+    assert (cursor, quiet_cursor) == (new_head, new_head)
+    assert [(row["uid"], row["row"]["duration_seconds"]) for row in changes] == [(uid, 1802)]
+    assert quiet == []
+    assert work < 5_000, f"Three short feed requests used about {work} SQLite instructions"
 
 def test_wal_is_on_so_the_sync_thread_does_not_block_the_ui(database):
     mode = database.connection.execute("PRAGMA journal_mode").fetchone()[0]

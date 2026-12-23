@@ -37,6 +37,109 @@ def test_seventy_five_minute_offline_timer_preserves_original_times(synced):
     assert not result.repaired
 
 
+def _pull_replaced_timer(synced, replacement_subject=None):
+    """Leave the cached timer closed by a pull and its replacement open."""
+    source = synced.svc.add_subject("Source", "#123456", "")
+    start = datetime(2026, 6, 1, 10)
+    assert synced.svc.start_subject(source.id, start)
+    old_uid = synced.svc.active_session.uid
+    assert synced.engine.sync().ok
+
+    replacement_subject = replacement_subject or source
+    replacement_uid = sync_policy.new_uid()
+    replacement_start = start + timedelta(hours=1)
+    remote_ops = [
+        ("stop_active_subject", {"session_uid": old_uid, "end_time": replacement_start.isoformat()}),
+        ("start_subject", {"subject_uid": replacement_subject.uid, "uid": replacement_uid,
+                           "start_time": replacement_start.isoformat()}),
+    ]
+    response = synced.client.send_ops([
+        {"op_id": sync_policy.new_uid(), "op": name, "params": params}
+        for name, params in remote_ops
+    ], device_id="macbook")
+    assert len(response["applied"]) == 2
+    assert synced.engine.sync().ok
+    assert synced.svc.active_session.uid == old_uid
+    assert synced.mirror.get_open_session().uid == replacement_uid
+    return source, replacement_uid, replacement_start
+
+
+@pytest.mark.parametrize("action", ["archive_subject", "delete_subject"])
+def test_changing_former_subject_leaves_replacement_timer_open(synced, action):
+    replacement_subject = synced.svc.add_subject("Replacement", "#654321", "")
+    source, replacement_uid, _ = _pull_replaced_timer(synced, replacement_subject)
+
+    getattr(synced.svc, action)(source.id)
+    local_open = [timer.uid for timer in synced.mirror.get_open_sessions()]
+    queued = [entry["op"] for entry in state.pending(synced.mirror.connection)]
+    result = synced.engine.sync()
+
+    assert result.ok and not result.repaired, result.messages
+    assert (local_open, [timer.uid for timer in synced.server_db.get_open_sessions()]) == (
+        [replacement_uid], [replacement_uid]
+    )
+    assert [timer.uid for timer in synced.mirror.get_open_sessions()] == [replacement_uid]
+    assert queued == [action]
+    for database in (synced.mirror, synced.server_db):
+        source_id = database.id_for_uid("tasks", source.uid)
+        if action == "archive_subject":
+            assert database.get_subject(source_id).is_archived
+        else:
+            assert source_id is None
+
+
+@pytest.mark.parametrize("action", ["stop", "resolve"])
+def test_close_after_pull_queues_the_timer_it_actually_closed(synced, action):
+    _, replacement_uid, replacement_start = _pull_replaced_timer(synced)
+    moment = replacement_start + timedelta(minutes=45)
+
+    if action == "stop":
+        synced.svc.stop_active_subject(moment)
+    else:
+        synced.svc.resolve_recovery(moment)
+    assert synced.svc.active_session is None
+    result = synced.engine.sync()
+
+    assert result.ok and not result.repaired
+    assert synced.server_db.get_open_sessions() == []
+    row_id = synced.server_db.id_for_uid("sessions", replacement_uid)
+    assert synced.server_db.get_session(row_id).end_time == moment.isoformat()
+
+
+def test_switch_after_pull_queues_the_timer_it_actually_closed(synced):
+    source = synced.svc.add_subject("Source", "#123456", "")
+    destination = synced.svc.add_subject("Destination", "#654321", "")
+    start = datetime(2026, 6, 1, 10)
+    assert synced.svc.start_subject(source.id, start)
+    old_uid = synced.svc.active_session.uid
+    assert synced.engine.sync().ok
+
+    replacement_uid = sync_policy.new_uid()
+    replacement_start = start + timedelta(hours=1)
+    remote_ops = [
+        ("stop_active_subject", {"session_uid": old_uid, "end_time": replacement_start.isoformat()}),
+        ("start_subject", {"subject_uid": source.uid, "uid": replacement_uid,
+                           "start_time": replacement_start.isoformat()}),
+    ]
+    response = synced.client.send_ops([
+        {"op_id": sync_policy.new_uid(), "op": name, "params": params}
+        for name, params in remote_ops
+    ], device_id="macbook")
+    assert len(response["applied"]) == 2
+    assert synced.engine.sync().ok
+    assert synced.svc.active_session.uid == old_uid
+    assert synced.mirror.get_open_session().uid == replacement_uid
+
+    moment = replacement_start + timedelta(minutes=45)
+    assert synced.svc.switch_subject(destination.id, moment)
+    destination_uid = synced.svc.active_session.uid
+    result = synced.engine.sync()
+
+    assert result.ok and not result.repaired
+    assert [timer.uid for timer in synced.server_db.get_open_sessions()] == [destination_uid]
+    row_id = synced.server_db.id_for_uid("sessions", replacement_uid)
+    assert synced.server_db.get_session(row_id).end_time == moment.isoformat()
+
 def test_more_than_one_batch_drains_before_pulling(synced):
     subject = synced.svc.add_subject("Initial", "#123456", "")
     assert synced.engine.sync().ok

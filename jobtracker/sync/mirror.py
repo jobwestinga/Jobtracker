@@ -41,10 +41,8 @@ def upsert(
     row["uid"] = uid
 
     columns = [c for c in column_names(table) if c in row]
-    local_id = (
-        codec.id_for_uid(table, uid) if codec is not None
-        else database.id_for_uid(table, uid)
-    )
+    # Resolve the changed row by index. The page codec caches foreign keys.
+    local_id = database.id_for_uid(table, uid)
     if table == "sessions" and row.get("end_time") is None and row.get("device_id") in (None, device_id):
         # Desktop heartbeats deliberately stay local. Pulling the server's
         # older start-time heartbeat must not turn an hour of work into a
@@ -80,10 +78,7 @@ def delete(database, api_table: str, uid: str, codec=None) -> bool:
     table = sync_policy.TABLE_FOR_API_NAME.get(api_table)
     if table is None:
         return False
-    local_id = (
-        codec.id_for_uid(table, uid) if codec is not None
-        else database.id_for_uid(table, uid)
-    )
+    local_id = database.id_for_uid(table, uid)
     if local_id is None:
         return False
     database.connection.execute(f"DELETE FROM {table} WHERE id = ?", (local_id,))

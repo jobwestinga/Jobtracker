@@ -43,8 +43,8 @@ CREATE TABLE IF NOT EXISTS change_feed (
 );
 
 -- No index on `seq`: it is INTEGER PRIMARY KEY, so it already IS the rowid,
--- and a second index on it only made every insert slower. The pull query groups
--- and correlates on (table_name, row_id), which is what this covers.
+-- and a second index on it only made every insert slower. The pull query looks
+-- up the latest event by (table_name, row_id), which is what this covers.
 CREATE INDEX IF NOT EXISTS idx_change_feed_row ON change_feed(table_name, row_id);
 
 CREATE TABLE IF NOT EXISTS deleted_rows (
@@ -156,25 +156,28 @@ def changes_since(
     """
     connection = database.connection
     cur = connection.cursor()
-    # Group by rowid, not uid: an insert's feed entry has no uid yet. Rowids are
-    # never recycled here (all synced tables are AUTOINCREMENT), so one rowid is
-    # one row forever. The last entry per row decides upsert vs delete.
+    # Seek directly to the cursor in sequence order, and emit only the latest
+    # event per row. The row index makes that check cheap and the limit can
+    # stop the scan as soon as the page is full.
     cur.execute(
         """
         SELECT table_name,
                row_id,
-               MAX(seq) AS seq,
-               (SELECT f2.op FROM change_feed f2
-                 WHERE f2.table_name = f1.table_name AND f2.row_id = f1.row_id
-              ORDER BY f2.seq DESC LIMIT 1) AS op,
-               (SELECT f3.row_uid FROM change_feed f3
-                 WHERE f3.table_name = f1.table_name AND f3.row_id = f1.row_id
-                   AND f3.row_uid IS NOT NULL
-              ORDER BY f3.seq DESC LIMIT 1) AS row_uid
+               seq,
+               op,
+               COALESCE(row_uid, (
+                   SELECT f3.row_uid FROM change_feed f3
+                    WHERE f3.table_name = f1.table_name AND f3.row_id = f1.row_id
+                      AND f3.row_uid IS NOT NULL
+                 ORDER BY f3.seq DESC LIMIT 1
+               )) AS row_uid
           FROM change_feed f1
-         WHERE seq > ?
-      GROUP BY table_name, row_id
-      ORDER BY seq ASC
+         WHERE f1.seq > ? AND f1.seq = (
+                   SELECT f2.seq FROM change_feed f2
+                    WHERE f2.table_name = f1.table_name AND f2.row_id = f1.row_id
+                 ORDER BY f2.seq DESC LIMIT 1
+               )
+      ORDER BY f1.seq ASC
          LIMIT ?
         """,
         (since, limit),

@@ -116,6 +116,34 @@ def test_restore_preserves_repeated_generated_goals_and_template_links(service, 
     other.connection.close()
 
 
+def test_merge_reopens_completed_goal_with_a_new_unchecked_milestone(service, tmp_path):
+    from jobtracker.services.tracker_service import TrackerService
+
+    goal = service.add_todo_task("Ship report", "", None)
+    assert service.complete_goal(goal.id)
+    older_backup = service.export_data()
+    service.add_milestone(goal.id, "Check the appendix")
+    newer_backup = service.export_data()
+
+    database = Database(tmp_path / "milestone_merge.db")
+    try:
+        restored = TrackerService(database, recover=False)
+        restored.import_data(older_backup)
+        restored_id = restored.get_completed_goals()[0].id
+        with pytest.raises(ValueError, match="valid measurement date"):
+            restored.import_data({**newer_backup, "weights": [{}]})
+        assert restored.get_goal(restored_id).is_completed
+        assert restored.get_goal_progress(restored_id) == (0, 0)
+
+        for _ in range(2):
+            restored.import_data(newer_backup)
+            assert restored.get_goal_progress(restored_id) == (0, 1)
+            assert not restored.get_goal(restored_id).is_completed
+            assert not restored.can_complete_goal(restored_id)
+    finally:
+        database.connection.close()
+
+
 def test_restore_preserves_archive_and_open_session_heartbeat(service, tmp_path):
     subject = service.add_subject("Archived", "#123456", "")
     service.archive_subject(subject.id)

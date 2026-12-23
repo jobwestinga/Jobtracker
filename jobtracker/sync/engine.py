@@ -152,6 +152,14 @@ class SyncEngine:
             next_cursor = int(response.get("seq", cursor))
             if next_cursor < cursor or (response.get("more") and next_cursor <= cursor):
                 raise SyncError("server returned a non-advancing change cursor", status=502)
+            # A backup can restore the same UID under a new server rowid.
+            # Resolve that identity before sorting deletes after upserts.
+            latest = {}
+            for change in changes:
+                key = (change["table"], change["uid"])
+                previous = latest.get(key)
+                if previous is None or int(change["seq"]) > int(previous["seq"]):
+                    latest[key] = change
             # One codec for the whole page: foreign keys resolve from a map
             # loaded once instead of a query per row.
             applied = deleted = 0
@@ -163,7 +171,7 @@ class SyncEngine:
                     result.messages.append("new local edits are waiting; pull postponed")
                     return False
                 codec = sync_policy.WireCodec(self.db)
-                for change in sorted(changes, key=self._apply_order):
+                for change in sorted(latest.values(), key=self._apply_order):
                     if change.get("op") == "delete":
                         if self._delete(change["table"], change["uid"], codec):
                             deleted += 1

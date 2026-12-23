@@ -47,10 +47,14 @@ class SubjectService:
             self._tracker._set_active_subject(updated)
         return updated
 
-    def delete_subject(self, subject_id: int) -> None:
-        # Stop the timer before deleting the subject row.
-        if self._tracker.active_subject and self._tracker.active_subject.id == subject_id:
+    def _stop_timer_for_subject(self, subject_id: int) -> None:
+        # A pull may have closed the cached timer and opened a replacement.
+        session = self._tracker._persisted_active_session() or self._tracker.active_session
+        if session is not None and session.subject_id == subject_id:
             self._tracker.stop_active_subject()
+
+    def delete_subject(self, subject_id: int) -> None:
+        self._stop_timer_for_subject(subject_id)
         self._tracker.db.delete_subject(subject_id)  # CASCADE deletes sessions too
 
     def set_subject_order(
@@ -59,8 +63,7 @@ class SubjectService:
         self._tracker.db.set_subject_order(ordered_ids, archived=archived)
 
     def archive_subject(self, subject_id: int) -> None:
-        if self._tracker.active_subject and self._tracker.active_subject.id == subject_id:
-            self._tracker.stop_active_subject()
+        self._stop_timer_for_subject(subject_id)
         self._tracker.db.archive_subject(subject_id)
 
     def unarchive_subject(self, subject_id: int) -> None:

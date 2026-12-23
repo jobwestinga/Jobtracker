@@ -1,6 +1,7 @@
 """Legacy backup restore must survive retries and authoritative mirror repair."""
 
 from copy import deepcopy
+from datetime import datetime
 
 import pytest
 
@@ -87,6 +88,24 @@ def test_restore_queue_failure_rolls_back_rows_aliases_and_preferences(synced, l
     assert synced.svc.export_data() == before
     assert state.pending_count(synced.mirror.connection) == 0
 
+
+def test_delete_then_restore_same_session_uid_pulls_without_repair(synced):
+    subject = synced.svc.add_subject("Backup", "#123456", "")
+    session = synced.svc.add_session(subject.id, datetime(2026, 6, 1, 10), datetime(2026, 6, 1, 11))
+    assert synced.engine.sync().ok
+    backup = synced.svc.export_data()
+    original_id = synced.server_db.id_for_uid("sessions", session.uid)
+
+    state.enqueue(synced.mirror.connection, "delete_session", {"session_uid": session.uid})
+    state.enqueue(synced.mirror.connection, "import_backup", {"data": backup})
+    result = synced.engine.sync()
+
+    restored_id = synced.server_db.id_for_uid("sessions", session.uid)
+    assert restored_id is not None and restored_id != original_id
+    assert result.ok, result.error
+    assert not result.repaired, result.messages
+    restored = synced.mirror.get_session(synced.mirror.id_for_uid("sessions", session.uid))
+    assert restored.duration_seconds == 3600
 
 def test_stale_restore_preserves_known_server_identities_and_maps_new_children(synced, legacy_backup):
     synced.svc.import_data(legacy_backup)

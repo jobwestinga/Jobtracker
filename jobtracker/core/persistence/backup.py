@@ -311,6 +311,13 @@ class BackupCodec:
                     self._database._importable_uid("milestones", ms.get("uid")),
                 ),
             )
+            # The merge keeps existing goal state, so a newly added unchecked
+            # milestone must reopen its parent within this import transaction.
+            cur.execute(
+                "UPDATE todo_tasks SET is_completed = 0 WHERE id = ? AND is_completed <> 0 "
+                "AND EXISTS (SELECT 1 FROM milestones WHERE id = ? AND COALESCE(is_done, 0) = 0)",
+                (new_goal_id, cur.lastrowid),
+            )
 
         # Weights are independent rows with identities preserved on restore.
         # Validation and duplicate handling use the same rules as source imports.

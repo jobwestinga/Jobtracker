@@ -286,6 +286,30 @@ def test_switch_targets_original_timer_and_adopts_new_uid(timer_api):
     assert rows[wanted]["start_time"] == moment.isoformat()
 
 
+def test_refused_switch_preserves_source_and_replays_refusal(timer_api):
+    client, _, _ = timer_api
+    subject_uid = _subject(client)
+    start = datetime(2026, 6, 20, 9)
+    old = _start(client, subject_uid, start)
+    other_timer = _start(client, subject_uid, start + timedelta(minutes=10))
+    params = {
+        "subject_uid": _subject(client, "Destination"),
+        "source_session_uid": old["uid"],
+        "moment": (start + timedelta(minutes=20)).isoformat(),
+    }
+    op_id = str(uuid.uuid4())
+    head = client.get("/api/context").json()["head"]
+
+    refused = _result(_send(client, "switch_subject", params, op_id))
+    replay = _result(_send(client, "switch_subject", params, op_id))
+
+    assert refused["switched"] is False
+    assert replay == {**refused, "replayed": True}
+    rows = {s["uid"]: s for s in client.get("/api/snapshot").json()["sessions"]}
+    assert set(rows) == {old["uid"], other_timer["uid"]}
+    assert all(row["end_time"] is None for row in rows.values())
+    assert client.get("/api/context").json()["head"] == head
+
 def test_server_restart_preserves_all_open_timers(timer_api):
     client, app_state, server_app = timer_api
     subject_uid = _subject(client)

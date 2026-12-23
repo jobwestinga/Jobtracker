@@ -491,7 +491,8 @@ class TrackerService:
         remain in the list. Generation is purely additive: nothing is ever
         auto-removed, so a skipped day stays visible as a backlog item.
         """
-        return self._recurrence.generate_due_goal_instances(now)
+        with self.db.atomic():
+            return self._recurrence.generate_due_goal_instances(now)
 
     def get_sessions_for_logical_day(
         self, day: date, day_start: time | None = None

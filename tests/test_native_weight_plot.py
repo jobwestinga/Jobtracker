@@ -51,6 +51,18 @@ def test_native_chart_filters_calendar_days_not_logical_days():
     assert len(points_for(rows, historic=True)) == 3
 
 
+def test_native_chart_keeps_reading_just_before_midnight_on_its_own_day():
+    last = "2025-12-31T23:59:59.999999"
+    points = points_for([
+        {"measured_at": "2025-12-25T09:00:00", "weight_kg": 80, "source": "scale"},
+        {"measured_at": last, "weight_kg": 82, "source": "scale"},
+    ])
+    assert math.floor(points[-1].x) == date(2025, 12, 31).toordinal()
+    assert points[-1].row["measured_at"] == last
+    assert year_ticks(points[0].x, points[-1].x) == []
+    assert rolling_mean(points)[-1].y == 81
+
+
 @pytest.mark.parametrize("span", [0.01, 0.04, 0.2, 1.0])
 def test_long_irregular_history_preserves_a_linear_trend(span):
     # A local linear fit must reproduce a straight line at every point, even
@@ -98,3 +110,11 @@ def test_trend_between_slices_whole_history_without_refitting():
     assert trend_between([], 10.0, 20.0) == []
     assert trend_between(full, float("nan"), 15.0) == []
     assert trend_between(full, 16.0, 13.0) == []
+
+
+def test_trend_between_clips_inside_one_segment_without_extrapolating():
+    trend = (WeightPoint(10, 80), WeightPoint(20, 90))
+    assert trend_between(trend, 12, 14) == [WeightPoint(12, 82), WeightPoint(14, 84)]
+    assert trend_between(trend, 19, 30) == [WeightPoint(19, 89), WeightPoint(20, 90)]
+    assert trend_between(trend, 15, 15) == [WeightPoint(15, 85)]
+    assert trend_between(trend, 21, 22) == []

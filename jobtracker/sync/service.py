@@ -173,8 +173,16 @@ class SyncedTrackerService(TrackerService):
             )
         return started
 
+    def _base_timer_target(self):
+        """Resolve the timer the base stop/recovery will close.
+
+        A pull may have closed the cached timer. The first lookup then adopts
+        the open replacement, which the base call targets and must be queued.
+        """
+        return self._persisted_active_session() or self._persisted_active_session()
+
     def stop_active_subject(self, end_time=None):
-        session = self._persisted_active_session()
+        session = self._base_timer_target()
         session_id = session.id if session else None
         session_uid = self._uid("sessions", session_id)
         # Pin the end time and use the SAME value locally and in the operation.
@@ -198,7 +206,9 @@ class SyncedTrackerService(TrackerService):
             )
 
     def switch_subject(self, subject_id, moment=None):
-        source = self._persisted_active_session()
+        # Match the base switch's timer selection after a mirror update.
+        self._adopt_open_session()
+        source = self.active_session
         source_uid = self._uid("sessions", source.id) if source else None
         effective_moment = moment or datetime.now()
         # Base switch calls self.stop/start; queue a single switch operation,
@@ -220,7 +230,7 @@ class SyncedTrackerService(TrackerService):
         return switched
 
     def resolve_recovery(self, end_time, *, session_id=None):
-        session = self.db.get_session(session_id) if session_id is not None else self._persisted_active_session()
+        session = self.db.get_session(session_id) if session_id is not None else self._base_timer_target()
         session_uid = session.uid if session else None
         super().resolve_recovery(end_time, session_id=session_id)
         closed = self.db.get_session(session.id) if session else None

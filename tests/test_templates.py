@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+import pytest
+
 from jobtracker.core.database import Database
 from jobtracker.services.tracker_service import TrackerService
 
@@ -38,6 +40,29 @@ def test_no_duplicate_generation_same_logical_day(service):
     assert len(service.generate_due_goal_instances(now=day)) == 1
     # Re-running the same logical day generates nothing.
     assert service.generate_due_goal_instances(now=day) == []
+
+
+def test_failed_milestone_leaves_no_partial_instance_on_retry(service, database, monkeypatch):
+    template = service.add_goal_template("Daily", "", "daily", ["First", "Second"])
+    now = datetime(2026, 6, 20, 10)
+    add_milestone = database.add_milestone
+
+    def fail_second(goal_id, title, note):
+        if title == "Second":
+            raise RuntimeError("milestone write failed")
+        return add_milestone(goal_id, title, note)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(database, "add_milestone", fail_second)
+        with pytest.raises(RuntimeError, match="milestone write failed"):
+            service.generate_due_goal_instances(now=now)
+
+    assert service.get_active_goals() == []
+    assert service.get_goal_templates()[0].last_generated == template.last_generated
+    [goal_id] = service.generate_due_goal_instances(now=now)
+    assert [goal.id for goal in service.get_active_goals()] == [goal_id]
+    assert [m.title for m in service.get_goal_milestones(goal_id)] == ["First", "Second"]
+    assert service.generate_due_goal_instances(now=now) == []
 
 
 def test_before_3am_counts_as_previous_logical_day(service):

@@ -8,6 +8,11 @@ from .common import (
     _require_uid, _target_uid, _parse_dt, _adopt_uid, _row, _model_row,
 )
 
+
+class _SwitchRefused(Exception):
+    """Undo the source stop before recording a destination refusal."""
+
+
 def start_subject(svc, p):
     wanted = p.get("uid")
     # A captured offline timer is a create: skipping it after its parent was
@@ -69,14 +74,18 @@ def switch_subject(svc, p):
     subject = svc.db.get_subject(sid)
     if subject is None or (subject.is_archived and not recorded):
         return {"switched": False, "reason": "subject is archived or missing"}
-    if source is not None and source.end_time is None:
-        start = timeutils.parse_iso(source.start_time)
-        if start is None or end_time < start:
-            return {"switched": False, "reason": "end time precedes session start"}
-        svc.active_session = source
-        svc.active_subject = svc.db.get_subject(source.subject_id)
-        svc.stop_active_subject(end_time)
-    if not svc.start_subject(sid, moment, allow_parallel=bool(wanted and moment_value)):
+    try:
+        with svc.db.atomic():
+            if source is not None and source.end_time is None:
+                start = timeutils.parse_iso(source.start_time)
+                if start is None or end_time < start:
+                    return {"switched": False, "reason": "end time precedes session start"}
+                svc.active_session = source
+                svc.active_subject = svc.db.get_subject(source.subject_id)
+                svc.stop_active_subject(end_time)
+            if not svc.start_subject(sid, moment, allow_parallel=bool(wanted and moment_value)):
+                raise _SwitchRefused
+    except _SwitchRefused:
         return {"switched": False, "reason": "a session is already running"}
     _adopt_uid(svc.db, "sessions", svc.active_session.id, wanted)
     return {
