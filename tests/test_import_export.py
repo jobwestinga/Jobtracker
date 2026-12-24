@@ -263,3 +263,40 @@ def test_old_backup_with_session_notes_still_imports(tmp_path):
         assert not hasattr(sessions[0], "note")
     finally:
         db.connection.close()
+
+
+def test_restoring_a_backup_after_edits_adds_nothing(service):
+    """Moved, renamed and reordered rows are the same rows: no doubled hours, no reopened goal."""
+    subject = _seed(service)
+    first = service.db.get_sessions_for_subject(subject.id)[0]
+    goal = service.add_todo_task("Ship report", "", None)
+    milestones = [service.add_milestone(goal.id, title) for title in ("Draft", "Appendix")]
+    template = service.add_goal_template("Daily routine", "", "daily", ["Cube"])
+    service.start_subject(subject.id, datetime(2026, 6, 21, 9, 0))
+    backup = service.export_data()
+    service.stop_active_subject(datetime(2026, 6, 21, 10, 0))
+
+    service.update_subject(subject.id, "Physics II", subject.color, subject.notes)
+    service.update_session(first.id, subject.id, datetime(2026, 6, 20, 9, 15), datetime(2026, 6, 20, 10, 15))
+    service.update_todo_task(goal.id, "Ship the report", "", "2026-08-01")
+    service.set_milestone_order(goal.id, [m.id for m in reversed(milestones)])
+    for milestone in milestones:
+        service.set_milestone_done(milestone.id, True)
+    assert service.complete_goal(goal.id)
+    service.db.connection.execute("UPDATE goal_templates SET title = 'Every day' WHERE id = ?", (template.id,))
+    edited = service.export_data()
+
+    service.import_data(backup)
+    after = service.export_data()
+    for table in ("subjects", "sessions", "todo_tasks", "milestones", "goal_templates"):
+        assert after[table] == edited[table], table
+    assert service.get_goal(goal.id).is_completed
+
+
+def test_a_row_deleted_since_the_backup_comes_back_once(service):
+    subject = _seed(service)
+    backup = service.export_data()
+    service.delete_session(service.db.get_sessions_for_subject(subject.id)[0].id)
+    for _ in range(2):
+        service.import_data(backup)
+        assert len(service.db.get_sessions_for_subject(subject.id)) == 2

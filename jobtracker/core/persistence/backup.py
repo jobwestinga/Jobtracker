@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime
+from typing import Optional
 
 from .. import sync_policy
 
@@ -91,6 +92,14 @@ class BackupCodec:
             logger.exception("Backup import rolled back")
             raise
 
+    def _known_row(self, table: str, row: dict) -> Optional[int]:
+        """The row that already carries this backup row's uid, whatever was edited since.
+
+        Content is compared only for rows without a known uid: a session that
+        was moved, or a goal that was renamed, is still the same row.
+        """
+        return self._database.id_for_uid(table, row.get("uid"))
+
     def _import_data_rows(self, data: dict) -> None:
         cur = self._database.connection.cursor()
 
@@ -102,12 +111,15 @@ class BackupCodec:
             if not subject.get("name"):
                 continue
             legacy_id = subject.get("id")
-            cur.execute("SELECT id FROM tasks WHERE name = ? COLLATE NOCASE", (subject["name"],))
-            existing = cur.fetchone()
-            if existing:
+            existing_id = self._known_row("tasks", subject)
+            if existing_id is None:
+                cur.execute("SELECT id FROM tasks WHERE name = ? COLLATE NOCASE", (subject["name"],))
+                existing = cur.fetchone()
+                existing_id = int(existing["id"]) if existing else None
+            if existing_id is not None:
                 if legacy_id is not None:
                     try:
-                        subject_id_map[int(legacy_id)] = int(existing["id"])
+                        subject_id_map[int(legacy_id)] = existing_id
                     except (TypeError, ValueError):
                         pass
                 continue
@@ -141,7 +153,7 @@ class BackupCodec:
             except (TypeError, ValueError):
                 continue
             new_subject_id = subject_id_map.get(legacy_subject_id)
-            if not new_subject_id:
+            if not new_subject_id or self._known_row("sessions", sess) is not None:
                 continue
             cur.execute(
                 "SELECT id FROM sessions WHERE task_id = ? AND start_time = ? "
@@ -189,8 +201,9 @@ class BackupCodec:
                 ),
             )
             existing = cur.fetchone()
-            if existing:
-                new_template_id = int(existing["id"])
+            known_id = self._known_row("goal_templates", tpl)
+            if known_id is not None or existing:
+                new_template_id = known_id if known_id is not None else int(existing["id"])
             else:
                 cur.execute(
                     "INSERT INTO goal_templates "
@@ -244,10 +257,11 @@ class BackupCodec:
                     (item["name"], item.get("deadline")),
                 )
             existing = cur.fetchone()
-            if existing:
+            known_id = self._known_row("todo_tasks", item)
+            if known_id is not None or existing:
                 if legacy_goal_id is not None:
                     try:
-                        goal_id_map[int(legacy_goal_id)] = int(existing["id"])
+                        goal_id_map[int(legacy_goal_id)] = known_id if known_id is not None else int(existing["id"])
                     except (TypeError, ValueError):
                         pass
                 continue
@@ -288,7 +302,7 @@ class BackupCodec:
                 new_goal_id = goal_id_map.get(int(legacy_goal))
             except (TypeError, ValueError):
                 new_goal_id = None
-            if not new_goal_id:
+            if not new_goal_id or self._known_row("milestones", ms) is not None:
                 continue
             cur.execute(
                 "SELECT id FROM milestones WHERE goal_id = ? "
