@@ -60,7 +60,8 @@ def two_months(service):
     """Sixty consecutive days of one-hour sessions, on two subjects."""
     physics = service.add_subject("Physics", "#3B82F6", "")
     maths = service.add_subject("Maths", "#EF4444", "")
-    base = datetime.now().replace(hour=10, minute=0, second=0, microsecond=0)
+    # The app's day starts at 03:00: before that, ten o'clock "today" is still to come.
+    base = datetime.combine(timeutils.logical_day(datetime.now()), datetime.min.time()).replace(hour=10)
     for offset in range(60):
         day = base - timedelta(days=offset)
         subject = physics if offset % 2 == 0 else maths
