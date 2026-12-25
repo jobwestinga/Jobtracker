@@ -343,6 +343,7 @@
         "GET /api/graphs/agenda"
       ],
       "tests": [
+        "tests/test_statistics_edges.py",
         "tests/test_aggregation.py",
         "tests/test_agenda.py",
         "tests/test_grouping_override.py",
@@ -656,6 +657,7 @@
         "GET /sync/integrity"
       ],
       "tests": [
+        "tests/test_sync_edges.py",
         "tests/test_sync_engine.py",
         "tests/test_sync_service.py",
         "tests/test_sync_safety.py",
