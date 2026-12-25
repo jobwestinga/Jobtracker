@@ -143,28 +143,28 @@ def test_uid_survives_export_import_roundtrip(tmp_path, database, service):
     assert after == before
 
 
-def test_import_of_a_clashing_uid_still_imports_the_row(tmp_path, database, service):
-    """A colliding uid must not abort the restore; the row imports with a new
-    identity rather than violating the unique index."""
-    service.add_subject("Physics", "#3B82F6", "")
+def test_a_known_uid_is_the_same_subject_whatever_else_differs(tmp_path, database, service):
+    """A uid is random, so an equal one means the same subject, renamed and
+    recoloured, with the creation time of the server. Its sessions come along."""
+    physics = service.add_subject("Physics", "#3B82F6", "")
+    service.add_session(physics.id, datetime(2026, 6, 20, 9, 0), datetime(2026, 6, 20, 10, 0))
     payload = database.export_data()
-    clashing = payload["subjects"][0]["uid"]
+    known = payload["subjects"][0]["uid"]
 
     target = Database(tmp_path / "target.db")
     try:
         target_svc = TrackerService(target)
-        squatter = target_svc.add_subject("Something else", "#EF4444", "")
+        renamed = target_svc.add_subject("Mechanics", "#EF4444", "")
         target.connection.execute(
-            "UPDATE tasks SET uid = ? WHERE id = ?", (clashing, squatter.id)
+            "UPDATE tasks SET uid = ?, created_at = '2026-01-01T08:00:00' WHERE id = ?", (known, renamed.id)
         )
         target.connection.commit()
 
         target.import_data(payload)
 
-        names = {s.name for s in target.get_all_subjects_including_archived()}
-        assert "Physics" in names
-        uids = [v for v in _all_uids(target, "tasks") if v]
-        assert len(uids) == len(set(uids))
+        assert [s.name for s in target.get_all_subjects_including_archived()] == ["Mechanics"]
+        assert _all_uids(target, "tasks") == [known]
+        assert len(target.get_sessions_for_subject(renamed.id)) == 1
     finally:
         target.connection.close()
 

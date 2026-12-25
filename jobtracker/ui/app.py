@@ -685,7 +685,8 @@ class MainWindow(SubjectsMixin, GoalsMixin, GraphsMixin, QMainWindow):
         # sync delay the quit for long: the outbox is durable, so anything that
         # does not make it now simply goes at next launch.
         try:
-            if self.sync_now() and self._sync_controller is not None:
+            self.sync_now()  # False when a sync is already running: that one must finish too
+            if self._sync_controller is not None:
                 self._sync_controller.wait_for_idle(3000)
         except Exception:
             logger.exception("Sync on quit failed")

@@ -83,11 +83,12 @@ class TimerService:
                 if stale.id is None:
                     continue
                 started_at = timeutils.parse_iso(stale.start_time)
-                last_active = timeutils.parse_iso(stale.last_active_at) or started_at
                 if started_at is None:
                     end_at = now
                 else:
-                    end_at = min(now, max(started_at, last_active or started_at))
+                    last_active = timeutils.parse_iso(stale.last_active_at) or started_at
+                    # A future start still needs an end that the server accepts.
+                    end_at = max(started_at, min(now, last_active))
                 duration = timeutils.duration_seconds(started_at, end_at)
                 self._tracker.db.close_recovered_session(stale.id, end_at, duration)
                 logger.info(

@@ -365,6 +365,28 @@ def test_recovered_short_parallel_session_is_queued_and_retained(tmp_path):
         database.connection.close()
 
 
+def test_recovery_of_parallel_future_session_agrees_with_server(synced):
+    subject = synced.svc.add_subject("Planned work", "#123456", "")
+    start = datetime.now().replace(microsecond=0) + timedelta(days=1)
+    assert synced.svc.start_subject(subject.id, start)
+    first = synced.svc.active_session
+    assert synced.svc.start_subject(subject.id, start + timedelta(hours=1), allow_parallel=True)
+    second = synced.svc.active_session
+    assert synced.engine.sync().ok
+
+    restarted = SyncedTrackerService(synced.mirror, device_id="macbook")
+    assert restarted.active_session.uid == second.uid
+    result = synced.engine.sync()
+
+    assert result.ok and result.pending == 0 and not result.repaired, result
+    for store in (synced.mirror, synced.server_db):
+        recovered = store.get_session(store.id_for_uid("sessions", first.uid))
+        assert (recovered.start_time, recovered.end_time, recovered.duration_seconds) == (
+            start.isoformat(), start.isoformat(), 0
+        )
+        assert [session.uid for session in store.get_open_sessions()] == [second.uid]
+
+
 def test_failed_feed_dependency_repairs_nullable_relationship(world):
     # A nullable FK can otherwise turn a missing parent into silent NULL while
     # counts and UID hashes still agree. Force a parent onto a later page.

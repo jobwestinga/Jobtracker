@@ -28,7 +28,9 @@ target.close()
 source.close()
 PY
 
-gzip -f "$DEST"
+STATUS=0
+gzip -f "$DEST" || STATUS=$?   # a full disk: remove the old copies first, then report it
 find "$OUT" -name 'jobtracker-*.db.gz' -mtime +30 -delete
-# A failed gzip (full disk) leaves the uncompressed copy behind.
+# A failed gzip leaves the uncompressed copy behind.
 find "$OUT" -name 'jobtracker-*.db' -mtime +30 -delete
+exit "$STATUS"

@@ -72,7 +72,8 @@ full Xcode. The current release combines the executable checks with actual Mac
 window/input checks and the user's pilot; see the
 [native validation reference](../reference/native-validation.md).
 
-The full test command runs pytest. `check` also runs the repository privacy
+The full test command runs pytest and takes about a minute. `check` runs no
+tests: it checks references, layers and offline assets, and the repository privacy
 guard; enable its staged-content hook with `git config core.hooksPath .githooks`.
 `mobile` runs the Node regressions; Node must
 be installed. The pytest mobile wrapper also invokes Node when available, so

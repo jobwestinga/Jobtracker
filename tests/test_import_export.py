@@ -5,6 +5,7 @@ from datetime import datetime
 import pytest
 
 from jobtracker.core.database import Database
+from jobtracker.services.tracker_service import TrackerService
 
 
 def _seed(service):
@@ -300,3 +301,108 @@ def test_a_row_deleted_since_the_backup_comes_back_once(service):
     for _ in range(2):
         service.import_data(backup)
         assert len(service.db.get_sessions_for_subject(subject.id)) == 2
+
+
+def test_a_session_that_the_backup_finished_is_closed_once(service):
+    """An older database with the session still open takes over its end, without a second row."""
+    subject = _seed(service)
+    service.start_subject(subject.id, datetime(2026, 6, 21, 9, 0))
+    service.stop_active_subject(datetime(2026, 6, 21, 12, 0))
+    backup = service.export_data()
+    service.db.connection.execute(
+        "UPDATE sessions SET end_time = NULL, duration_seconds = 0 WHERE start_time LIKE '2026-06-21%'"
+    )
+    for _ in range(2):
+        service.import_data(backup)
+        assert service.export_data()["sessions"] == backup["sessions"]
+
+
+def test_a_running_timer_follows_an_import(service):
+    subject = _seed(service)
+    service.start_subject(subject.id, datetime(2026, 6, 21, 9, 0))
+    running = service.export_data()
+    service.import_data(running)
+    assert service.active_session is not None, "an import without its end leaves the timer running"
+    finished = {**running, "sessions": [
+        {**s, "end_time": s["end_time"] or "2026-06-21T12:00:00", "duration_seconds": s["duration_seconds"] or 10800}
+        for s in running["sessions"]
+    ]}
+    service.import_data(finished)
+    assert service.active_session is None and service.active_subject is None
+
+
+def test_a_renamed_and_recoloured_subject_is_still_the_same(service):
+    subject = _seed(service)
+    backup = service.export_data()
+    service.db.connection.execute("UPDATE tasks SET name = 'Physics II', color = '#EF4444' WHERE id = ?", (subject.id,))
+    service.db.connection.execute("DELETE FROM sessions")
+    service.import_data(backup)
+    assert [s.name for s in service.db.get_all_subjects_including_archived()] == ["Physics II"]
+    assert len(service.db.get_sessions_for_subject(subject.id)) == len(backup["sessions"])
+
+
+@pytest.mark.parametrize("end, duration, closed", [
+    ("2026-06-21T12:00:00", None, True),
+    ("2026-06-21T12:00:00", -7200, True),
+    ("2026-06-21T09:10:00", 600, False),        # before the last recorded activity
+    ("2026-06-21T08:00:00", -3600, False),      # before the start
+    ("2026-06-21T12:00:00Z", 10800, False),     # not a local time
+    ("noon", 10800, False),
+])
+def test_only_a_usable_end_closes_a_running_session(service, end, duration, closed):
+    subject = service.add_subject("Physics", "#3B82F6", "")
+    service.start_subject(subject.id, datetime(2026, 6, 21, 9, 0))
+    service.heartbeat_active_session(datetime(2026, 6, 21, 11, 0))
+    backup = service.export_data()
+    backup["sessions"][0].update(end_time=end, duration_seconds=duration)
+    service.import_data(backup)
+    row = service.export_data()["sessions"][0]
+    if closed:
+        assert (row["end_time"], row["duration_seconds"]) == (end, 10800)
+        assert service.active_session is None
+    else:
+        assert row["end_time"] is None and service.active_session is not None
+
+
+def test_an_idle_timer_shows_a_session_that_the_backup_left_running(tmp_path, service):
+    subject = service.add_subject("Physics", "#3B82F6", "")
+    service.start_subject(subject.id, datetime(2026, 6, 21, 9, 0))
+    target = Database(tmp_path / "target.db")
+    try:
+        other = TrackerService(target, device_id=service.device_id)  # a timer of another device stays with that device
+        other.import_data(service.export_data())
+        assert other.active_session is not None and other.active_subject.name == "Physics"
+    finally:
+        target.connection.close()
+
+
+def test_a_moved_session_does_not_lend_its_end_to_the_one_that_still_runs(service):
+    """02:50 to 03:10, moved a day in the other copy, may not become a session of 24 hours."""
+    subject = service.add_subject("Physics", "#3B82F6", "")
+    service.start_subject(subject.id, datetime(2026, 6, 21, 2, 50))
+    backup = service.export_data()
+    backup["sessions"][0].update(start_time="2026-06-22T02:50:00", end_time="2026-06-22T03:10:00", duration_seconds=1200)
+    service.import_data(backup)
+    (row,) = service.export_data()["sessions"]
+    assert (row["start_time"], row["end_time"]) == ("2026-06-21T02:50:00", None)
+
+
+def test_an_import_does_not_swap_the_running_timer(tmp_path, service):
+    physics = service.add_subject("Physics", "#3B82F6", "")
+    service.start_subject(physics.id, datetime(2026, 6, 21, 11, 0))
+    source = Database(tmp_path / "source.db")
+    try:
+        other = TrackerService(source, device_id=service.device_id)
+        other.start_subject(other.add_subject("Maths", "#EF4444", "").id, datetime(2026, 6, 21, 12, 0))
+        service.import_data(other.export_data())
+    finally:
+        source.connection.close()
+    assert service.active_subject.name == "Physics"
+    service.stop_active_subject(datetime(2026, 6, 21, 12, 30))
+    ends = {row["start_time"]: row["end_time"] for row in service.export_data()["sessions"]}
+    assert ends == {"2026-06-21T11:00:00": "2026-06-21T12:30:00", "2026-06-21T12:00:00": None}
+
+
+def test_a_subject_without_a_colour_gets_the_default(service):
+    service.import_data({"subjects": [{"id": 1, "name": "Physics", "color": None}]})
+    assert [s.color for s in service.get_all_subjects()] == ["#3B82F6"]

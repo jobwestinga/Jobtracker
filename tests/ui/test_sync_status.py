@@ -89,6 +89,15 @@ def test_local_status_is_stable_and_has_no_queue_polling(status_window, monkeypa
     assert window.sync_now() is False
 
 
+def test_quitting_waits_for_a_sync_that_is_already_running(status_window):
+    """Destroying a running worker thread aborts the app."""
+    _app, window = status_window()
+    assert window.sync_now() is True
+    assert window._sync_controller.busy
+    window.close()
+    assert not window._sync_controller.busy
+
+
 def test_disconnected_sync_keeps_durable_writes_visible(status_window):
     _app, window = status_window(configured=False)
     subject = window.service.add_subject("Offline subject", "#3B82F6", "")

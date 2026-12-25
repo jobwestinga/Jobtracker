@@ -109,6 +109,7 @@ class SyncController(QObject):
         Bounded on purpose: the outbox is durable, so waiting forever to push a
         change buys nothing over sending it at next launch.
         """
+        self._queued_again = False  # no second round after this one either
         task = self._task
         if task is not None and task.isRunning():
             task.wait(milliseconds)

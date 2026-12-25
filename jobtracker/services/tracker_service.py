@@ -507,3 +507,6 @@ class TrackerService:
 
     def import_data(self, data: dict) -> None:
         self.db.import_data(data)
+        # The backup may end the running session, or bring one that still runs. A timer that runs on stays selected.
+        if self._persisted_active_session() is None:
+            self._adopt_open_session()

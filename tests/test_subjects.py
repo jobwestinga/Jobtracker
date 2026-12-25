@@ -179,3 +179,17 @@ def test_active_and_archived_subject_orders_are_independent(service):
         old_second.id,
         old_first.id,
     ]
+
+
+def test_partial_subject_reorder_keeps_omitted_subjects_in_their_previous_order(service):
+    first = service.add_subject("First", "#111111", "")
+    second = service.add_subject("Second", "#222222", "")
+    third = service.add_subject("Third", "#333333", "")
+    archived = service.add_subject("Archived", "#444444", "")
+    service.archive_subject(archived.id)
+    service.set_subject_order([second.id, first.id, third.id])
+
+    service.set_subject_order([archived.id, third.id, third.id, -1])
+
+    assert [subject.id for subject in service.get_all_subjects()] == [third.id, second.id, first.id]
+    assert [subject.id for subject in service.get_all_subjects(archived=True)] == [archived.id]

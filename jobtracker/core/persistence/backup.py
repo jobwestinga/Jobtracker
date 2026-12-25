@@ -6,7 +6,7 @@ import logging
 from datetime import datetime
 from typing import Optional
 
-from .. import sync_policy
+from .. import sync_policy, timeutils
 
 logger = logging.getLogger("jobtracker")
 
@@ -100,6 +100,29 @@ class BackupCodec:
         """
         return self._database.id_for_uid(table, row.get("uid"))
 
+    @staticmethod
+    def _take_over_end(cur, session_id: int, finished: dict) -> None:
+        """Close a session that is still open here and finished in the backup.
+
+        It stays open when the backup's session was moved to another start, or
+        ends before the last activity recorded here: that end is not its own.
+        The duration follows from the two times.
+        """
+        cur.execute(
+            "SELECT start_time, last_active_at FROM sessions WHERE id = ? AND end_time IS NULL", (session_id,)
+        )
+        row = cur.fetchone()
+        end = timeutils.parse_iso(finished.get("end_time"))
+        start = timeutils.parse_iso(row["start_time"]) if row else None
+        if start is None or end is None or start != timeutils.parse_iso(finished["start_time"]):
+            return
+        if end < max(start, timeutils.parse_iso(row["last_active_at"]) or start):
+            return
+        cur.execute(
+            "UPDATE sessions SET end_time = ?, duration_seconds = ? WHERE id = ?",
+            (timeutils.to_iso(end), timeutils.duration_seconds(start, end), session_id),
+        )
+
     def _import_data_rows(self, data: dict) -> None:
         cur = self._database.connection.cursor()
 
@@ -130,7 +153,7 @@ class BackupCodec:
                 "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (
                     subject["name"],
-                    subject.get("color", "#3B82F6"),
+                    subject.get("color") or "#3B82F6",
                     subject.get("notes", ""),
                     subject.get("sort_order", self._database._next_sort_order("tasks")),
                     subject.get("is_archived", 0),
@@ -153,7 +176,11 @@ class BackupCodec:
             except (TypeError, ValueError):
                 continue
             new_subject_id = subject_id_map.get(legacy_subject_id)
-            if not new_subject_id or self._known_row("sessions", sess) is not None:
+            if not new_subject_id:
+                continue
+            known_id = self._known_row("sessions", sess)
+            if known_id is not None:
+                self._take_over_end(cur, known_id, sess)
                 continue
             cur.execute(
                 "SELECT id FROM sessions WHERE task_id = ? AND start_time = ? "

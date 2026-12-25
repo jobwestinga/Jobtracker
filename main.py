@@ -5,6 +5,7 @@ the main window.
 """
 
 import logging
+import os
 import sys
 
 from PySide6.QtWidgets import QApplication, QMessageBox
@@ -19,6 +20,18 @@ def acquire_store_lock() -> StoreLock:
     """Hold this store for the process lifetime; the native engine checks the
     same lock, so two timer owners never open one database."""
     return StoreLock(DB_PATH, role="qt").acquire()
+
+
+def leave(code: int, sync_controller) -> None:
+    """End the process, also when a slow server still holds the sync thread.
+
+    Destroying a running thread counts as a crash. The queue is on disk and goes
+    out at the next launch, so nothing is lost by not waiting for the network.
+    """
+    if sync_controller is not None and sync_controller.busy:
+        logging.shutdown()
+        os._exit(code)
+    sys.exit(code)
 
 
 def main() -> None:
@@ -73,7 +86,7 @@ def main() -> None:
 
     code = app.exec()
     store_lock.release()
-    sys.exit(code)
+    leave(code, window._sync_controller)
 
 
 if __name__ == "__main__":

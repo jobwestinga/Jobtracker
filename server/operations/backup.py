@@ -11,7 +11,8 @@ def import_backup(svc, p):
     # The existing importer maps legacy parent IDs and merges by contents.
     # A queued mirror export may have stale contents for a known UID: replace
     # those parents with their authoritative rows while retaining the export's
-    # IDs for mapping its new children. Known children need no second import.
+    # IDs for mapping its new children. Known children need no second import,
+    # except a session that is still open here and finished in the backup.
     merged = dict(data)
     for key, table in (
         ("subjects", "tasks"), ("tasks", "tasks"),
@@ -28,8 +29,8 @@ def import_backup(svc, p):
             existing = canonical.get(incoming.get("uid"))
             rows.append({**existing, "id": incoming.get("id")} if existing else incoming)
         merged[key] = rows
-    for table in ("sessions", "milestones"):
-        existing = {row["uid"] for row in svc.db.connection.execute(f"SELECT uid FROM {table}")}
+    for table, settled in (("sessions", "WHERE end_time IS NOT NULL"), ("milestones", "")):
+        existing = {row["uid"] for row in svc.db.connection.execute(f"SELECT uid FROM {table} {settled}")}
         merged[table] = [row for row in data.get(table, []) if row.get("uid") not in existing]
     merged["settings"] = [
         row for row in data.get("settings", [])

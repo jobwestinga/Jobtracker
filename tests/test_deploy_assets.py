@@ -82,3 +82,19 @@ def test_server_backup_removes_only_expired_copies_including_uncompressed_leftov
     restored = sqlite3.connect(tmp_path / "restored.db")
     assert restored.execute("SELECT value FROM sample").fetchone() == (42,)
     restored.close()
+
+
+def test_a_full_disk_still_removes_expired_backups_and_reports_the_failure(tmp_path):
+    for folder in ("data", "backups", "venv/bin", "bin"):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / "venv/bin/python").symlink_to(sys.executable)
+    (tmp_path / "bin/gzip").write_text("#!/bin/sh\nexit 7\n")
+    (tmp_path / "bin/gzip").chmod(0o755)
+    sqlite3.connect(tmp_path / "data/jobtracker.db").close()
+    old = tmp_path / "backups/jobtracker-20260101-030000.db"
+    old.write_text("synthetic fixture")
+    os.utime(old, (time.time() - 40 * 86400,) * 2)
+    result = subprocess.run(["bash", str(ROOT / "deploy/backup-jobtracker.sh")], capture_output=True,
+                            env={**os.environ, "JT_ROOT": str(tmp_path), "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}"})
+    assert result.returncode == 7
+    assert not old.exists() and len(list((tmp_path / "backups").iterdir())) == 1

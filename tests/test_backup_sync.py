@@ -107,6 +107,22 @@ def test_delete_then_restore_same_session_uid_pulls_without_repair(synced):
     restored = synced.mirror.get_session(synced.mirror.id_for_uid("sessions", session.uid))
     assert restored.duration_seconds == 3600
 
+
+def test_the_end_of_a_running_session_from_a_backup_reaches_the_server(synced):
+    subject = synced.svc.add_subject("Backup", "#123456", "")
+    synced.svc.start_subject(subject.id, datetime(2026, 6, 1, 9))
+    assert synced.engine.sync().ok
+    backup = synced.svc.export_data()
+    for row in backup["sessions"]:
+        row.update(end_time="2026-06-01T12:00:00", duration_seconds=10800)
+    synced.svc.import_data(backup)
+    assert synced.engine.sync().ok
+    assert synced.engine.full_resync(SyncResult())
+    for db in (synced.server_db, synced.mirror):
+        rows = db.connection.execute("SELECT end_time, duration_seconds FROM sessions").fetchall()
+        assert [tuple(row) for row in rows] == [("2026-06-01T12:00:00", 10800)]
+
+
 def test_stale_restore_preserves_known_server_identities_and_maps_new_children(synced, legacy_backup):
     synced.svc.import_data(legacy_backup)
     assert synced.engine.sync().ok

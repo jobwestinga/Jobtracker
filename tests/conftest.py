@@ -13,6 +13,7 @@ fixture, so they never share state with each other or with the singleton.
 
 import os
 import pathlib
+import sys
 import tempfile
 
 # Must happen before importing anything from jobtracker.
@@ -46,3 +47,34 @@ def service(database):
 def subject(service):
     """A single saved subject to attach sessions to."""
     return service.add_subject("Physics", "#3B82F6", "")
+
+
+def _qt_app():
+    widgets = sys.modules.get("PySide6.QtWidgets")
+    return widgets.QApplication.instance() if widgets is not None else None
+
+
+@pytest.fixture(autouse=True)
+def _remove_test_windows():
+    """Destroy the windows a test opened, without their closing questions.
+
+    They used to stay alive for the whole run, and every theme change then
+    restyled up to fifty main windows: the last tests seemed to hang.
+    """
+    app = _qt_app()
+    before = set(app.topLevelWidgets()) if app is not None else set()
+    yield
+    app = _qt_app()
+    if app is None:
+        return
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    for widget in app.topLevelWidgets():
+        if widget not in before:
+            coordinator, controller = (getattr(widget, name, None) for name in ("_sync_coordinator", "_sync_controller"))
+            if coordinator is not None:
+                coordinator.close()
+            if controller is not None:
+                controller.wait_for_idle(5000)  # a running worker thread may not be destroyed
+            widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
