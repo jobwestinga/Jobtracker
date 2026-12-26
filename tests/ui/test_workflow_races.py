@@ -346,8 +346,21 @@ def test_card_removal_survives_repeated_input_and_refresh(monkeypatch, interrupt
     cards.deleteLater()
 
 
+@pytest.fixture
+def frozen_heap():
+    """Let a test's frequent full collections skip what was already alive before it.
+
+    Rescanning everything the earlier tests and imports left behind took most of
+    their time. Objects the test creates are collected as usual.
+    """
+    gc.collect()
+    gc.freeze()
+    yield
+    gc.unfreeze()
+
+
 @pytest.mark.parametrize("feedback", ["timer", "remove", "cancel_remove"])
-def test_animation_lifetimes_survive_reuse_gc_and_owner_destruction(service, monkeypatch, feedback):
+def test_animation_lifetimes_survive_reuse_gc_and_owner_destruction(frozen_heap, service, monkeypatch, feedback):
     """Exercise the late-suite Qt destruction path with frequent Python GC."""
     app = _application()
     errors = []

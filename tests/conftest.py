@@ -60,6 +60,9 @@ def _remove_test_windows():
 
     They used to stay alive for the whole run, and every theme change then
     restyled up to fifty main windows: the last tests seemed to hang.
+
+    The application stylesheet is cleared as well, as in a freshly started app.
+    A leftover one makes Qt style each new window twice.
     """
     app = _qt_app()
     before = set(app.topLevelWidgets()) if app is not None else set()
@@ -78,3 +81,5 @@ def _remove_test_windows():
                 controller.wait_for_idle(5000)  # a running worker thread may not be destroyed
             widget.deleteLater()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    if app.styleSheet():
+        app.setStyleSheet("")
