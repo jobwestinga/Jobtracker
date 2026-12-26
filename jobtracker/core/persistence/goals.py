@@ -222,6 +222,21 @@ class GoalRepository:
         )
         return [Milestone(**dict(row)) for row in cur.fetchall()]
 
+    def get_milestones_for_goals(self, goal_ids: list[int]) -> dict[int, List[Milestone]]:
+        """``get_milestones`` for a whole list of goals, without a query per goal."""
+        grouped: dict[int, List[Milestone]] = {goal_id: [] for goal_id in goal_ids}
+        ids = list(grouped)
+        for start in range(0, len(ids), 500):
+            chunk = ids[start:start + 500]
+            cur = self._database.connection.execute(
+                f"SELECT * FROM milestones WHERE goal_id IN ({','.join('?' * len(chunk))}) "
+                "ORDER BY sort_order ASC, id ASC",
+                chunk,
+            )
+            for row in cur.fetchall():
+                grouped[row["goal_id"]].append(Milestone(**dict(row)))
+        return grouped
+
     def update_milestone(self, milestone_id: int, title: str, note: str = "") -> Optional[Milestone]:
         normalized = (title or "").strip()
         if not normalized:

@@ -55,17 +55,23 @@ class GoalService:
 
     def get_goal_progress(self, goal_id: int) -> tuple[int, int]:
         """(milestones_done, milestones_total) for a goal."""
-        milestones = self._tracker.db.get_milestones(goal_id)
-        done = sum(1 for m in milestones if m.is_done)
-        return done, len(milestones)
+        return self.progress_of(self._tracker.db.get_milestones(goal_id))
+
+    @staticmethod
+    def progress_of(milestones: List[Milestone]) -> tuple[int, int]:
+        return sum(1 for m in milestones if m.is_done), len(milestones)
+
+    @staticmethod
+    def all_milestones_done(progress: tuple[int, int]) -> bool:
+        done, total = progress
+        return total == 0 or done == total
 
     def can_complete_goal(self, goal_id: int) -> bool:
         """A goal may be completed only when all milestones are done, or when it
         has no milestones at all (then manual completion is always allowed)."""
         if self._tracker.db.get_todo_task(goal_id) is None:
             return False
-        done, total = self._tracker.get_goal_progress(goal_id)
-        return total == 0 or done == total
+        return self.all_milestones_done(self._tracker.get_goal_progress(goal_id))
 
     def complete_goal(self, goal_id: int) -> bool:
         """Mark a goal complete. Refuses if milestones remain unchecked."""

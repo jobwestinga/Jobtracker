@@ -562,7 +562,8 @@ def goals_list(ctx, params):
     completed = _bool(params, "completed", False)
     service = ctx.service
     rows = service.get_completed_goals() if completed else service.get_active_goals()
-    return {"completed": completed, "goals": [dto.goal(service, row) for row in rows]}
+    milestones = service.db.get_milestones_for_goals([row.id for row in rows])
+    return {"completed": completed, "goals": [dto.goal(service, row, milestones[row.id]) for row in rows]}
 
 
 @command("goal.add", MUTATION, ("goals",))

@@ -335,6 +335,9 @@ class Database:
     def get_milestones(self, goal_id: int) -> List[Milestone]:
         return self._goals.get_milestones(goal_id)
 
+    def get_milestones_for_goals(self, goal_ids: list[int]) -> dict[int, List[Milestone]]:
+        return self._goals.get_milestones_for_goals(goal_ids)
+
     def update_milestone(self, milestone_id: int, title: str, note: str = "") -> Optional[Milestone]:
         return self._goals.update_milestone(milestone_id, title, note)
 

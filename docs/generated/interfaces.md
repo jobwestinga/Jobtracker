@@ -72,6 +72,7 @@ Source: [jobtracker/core/database.py](../../jobtracker/core/database.py).
 | `Database.add_milestone` | `GoalRepository.add_milestone` |
 | `Database.get_milestone` | `GoalRepository.get_milestone` |
 | `Database.get_milestones` | `GoalRepository.get_milestones` |
+| `Database.get_milestones_for_goals` | `GoalRepository.get_milestones_for_goals` |
 | `Database.update_milestone` | `GoalRepository.update_milestone` |
 | `Database.set_milestone_done` | `GoalRepository.set_milestone_done` |
 | `Database.delete_milestone` | `GoalRepository.delete_milestone` |

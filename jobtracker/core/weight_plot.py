@@ -6,6 +6,7 @@ import math
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from datetime import date
+from functools import lru_cache
 from operator import attrgetter
 
 from . import timeutils
@@ -85,6 +86,14 @@ def loess(points, span=0.04):
     span = float(span)
     span = min(1, max(0, span)) if math.isfinite(span) else 0.04
     count = max(2, min(len(values), math.floor(len(values) * span + 1e-10)))
+    return list(_fit_local_lines(tuple((point.x, point.y) for point in values), count))
+
+
+@lru_cache(maxsize=2)
+def _fit_local_lines(coordinates, count):
+    """The fit depends only on these values. Changing the chart range refits the
+    same full history, so keep the latest results."""
+    values = [WeightPoint(x, y) for x, y in coordinates]
     left, result = 0, []
     for point in values:
         while left + count < len(values) and point.x - values[left].x > values[left + count].x - point.x:
@@ -105,7 +114,7 @@ def loess(points, span=0.04):
         determinant = sw * sxx - sx * sx
         y = (sy * sxx - sx * sxy) / determinant if abs(determinant) > 1e-12 else (sy / sw if sw else point.y)
         result.append(WeightPoint(point.x, y))
-    return result
+    return tuple(result)
 
 
 def rolling_mean(points, days=7):

@@ -95,10 +95,15 @@ def suggest_colors(
         rgb = _hex_to_rgb(color)
         if rgb is not None and rgb not in existing:
             candidates.setdefault(rgb, (color, _oklab(rgb)))
+    # Each pick only adds one occupied colour, so carry the nearest distances along.
+    nearest = {rgb: _nearest_distance(lab, occupied) for rgb, (_, lab) in candidates.items()}
     picks = []
     while candidates and len(picks) < count:
-        rgb = max(candidates, key=lambda rgb: _nearest_distance(candidates[rgb][1], occupied))
+        rgb = max(nearest, key=nearest.__getitem__)
         color, lab = candidates.pop(rgb)
+        del nearest[rgb]
         picks.append(color)
-        occupied.append(lab)
+        if len(picks) < count:
+            for other, (_, other_lab) in candidates.items():
+                nearest[other] = min(nearest[other], _distance(other_lab, lab))
     return picks

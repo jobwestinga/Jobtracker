@@ -13,6 +13,7 @@ from datetime import datetime
 from typing import Optional
 
 from ..core import sync_policy, timeutils
+from ..services.goal_service import GoalService
 
 
 def subject(db, row, total_seconds: Optional[int] = None) -> dict:
@@ -54,9 +55,10 @@ def milestone(row, goal_uid: str) -> dict:
     }
 
 
-def goal(service, row) -> dict:
-    milestones = service.get_goal_milestones(row.id)
-    done, total = service.get_goal_progress(row.id)
+def goal(service, row, milestones: Optional[list] = None) -> dict:
+    """``row`` is a stored goal. Lists pass its milestones, loaded in one go."""
+    found = milestones if milestones is not None else service.get_goal_milestones(row.id)
+    progress = GoalService.progress_of(found)
     return {
         "uid": row.uid,
         "name": row.name,
@@ -67,9 +69,9 @@ def goal(service, row) -> dict:
         "sort_order": row.sort_order,
         "created_at": row.created_at,
         "template_uid": service.db.uid_for_id("goal_templates", row.template_id) if row.template_id else None,
-        "milestones": [milestone(m, row.uid) for m in milestones],
-        "progress": [done, total],
-        "can_complete": service.can_complete_goal(row.id),
+        "milestones": [milestone(m, row.uid) for m in found],
+        "progress": list(progress),
+        "can_complete": GoalService.all_milestones_done(progress),
     }
 
 
@@ -142,13 +144,23 @@ def breakdown_bucket(codec, bucket: dict) -> dict:
                 "subject_uid": codec.uid_for_id("tasks", seg["subject_id"]),
                 "subject_name": seg["subject_name"],
                 "color": seg["color"],
-                "seconds": seg["seconds"],
-                "start_time": seg.get("start_time"),
-                "end_time": seg.get("end_time"),
+                "seconds": seconds,
             }
-            for seg in bucket["segments"]
+            for seg, seconds in _joined(bucket["segments"])
         ],
     }
+
+
+def _joined(segments: list) -> list:
+    """Consecutive sessions of one subject as one segment, as the chart draws them.
+    The times stay out, no client shows them, so years of history fit in one frame."""
+    out: list = []
+    for seg in segments:
+        if out and out[-1][0]["subject_id"] == seg["subject_id"]:
+            out[-1] = (out[-1][0], out[-1][1] + seg["seconds"])
+        else:
+            out.append((seg, seg["seconds"]))
+    return out
 
 
 def agenda_block(codec, block: dict) -> dict:
