@@ -100,7 +100,7 @@ function refresh(options = {}) {
   return refreshing;
 }
 
-async function refreshOnce({ quiet = false, force = false } = {}) {
+async function refreshOnce({ quiet = false, force = false, setup = null } = {}) {
   syncStatus.begin({ quiet });
   const revision = mutationRevision;
   if (!quiet) $("refresh").setAttribute("aria-busy", "true");
@@ -108,7 +108,9 @@ async function refreshOnce({ quiet = false, force = false } = {}) {
   try {
     const outgoing = await flush();
     if (outgoing.offline) throw new ApiError(outgoing.error);
-    const context = await api.context();
+    // First sign-in already read context. A replay needs the head after the push.
+    const context = setup && outgoing.ok && !outgoing.sent && setup.token === getToken()
+      ? setup.context : await api.context();
     if (PROFILE_ID === "weight") {
       changedThisPass = force || context.head !== store.head || !state.painted;
       store.context = context;
@@ -206,7 +208,7 @@ async function trySetup() {
       throw new ApiError("Send the waiting changes using the original token before connecting with another token.", 409);
     }
     setToken(token);
-    await api.context();
+    const context = await api.context();
     if (previous !== token) {
       closeFullscreen();
       state.view = PROFILE.defaultView;
@@ -223,7 +225,7 @@ async function trySetup() {
     $("setup").classList.add("hidden");
     $("app").classList.remove("hidden");
     render();
-    await refresh();
+    await refresh({ setup: previous ? null : { token, context } });
   } catch (err) {
     showSetup(err.status === 401 ? "That token was not accepted." : `Could not connect: ${err.message}`);
   }

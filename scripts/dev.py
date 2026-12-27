@@ -201,7 +201,8 @@ def main(argv=None):
             return run(["node", "--test", *[str(path.relative_to(ROOT)) for path in sorted((ROOT / "tests/mobile").glob("*.test.mjs"))]])
         if args.command == "browser":
             for harness in ("tests/mobile/browser.cjs", "tests/mobile/feature-sheets.cjs",
-                            "tests/mobile/subject-quick-add.cjs", "tests/mobile/accessibility.cjs"):
+                            "tests/mobile/subject-quick-add.cjs", "tests/mobile/accessibility.cjs",
+                            "tests/mobile/shell-release.cjs"):
                 result = run(["node", harness])
                 if result:
                     return result

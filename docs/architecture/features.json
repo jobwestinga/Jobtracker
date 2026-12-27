@@ -837,6 +837,7 @@
         "tests/mobile/sync-status.test.mjs",
         "tests/mobile/accessibility.cjs",
         "tests/mobile/browser.cjs",
+        "tests/mobile/shell-release.cjs",
         "tests/test_phone_apps.py",
         "tests/mobile/profiles.test.mjs"
       ],

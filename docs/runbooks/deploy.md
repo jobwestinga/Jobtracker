@@ -9,8 +9,9 @@ and their proxy/DNS configuration.
 
 Run the [source and test checks](testing.md). Changes to server routes, the
 operation registry or handlers must reach the server before clients rely on
-them. For phone assets, bump the service-worker shell version and verify all
-transitive imports/styles are included in `SHELL`:
+them. The server names the phone release itself when it starts, so changed files in
+`web/` reach phones only after its restart, which `install.sh` does. For phone
+assets, verify all transitive imports/styles are included in `SHELL`:
 
 ```sh
 python scripts/dev.py check
@@ -46,6 +47,7 @@ action requiring configured sudo access. Resolve the stated access/configuration
 need; do not broaden sudo permissions or change unrelated services to work
 around it. New server dependencies also require updating that server's Python
 environment from `requirements-server.txt`; shipping files alone does not do so.
+The exact versions are in `constraints-server.txt`, change them there on purpose.
 
 ## Verify the running service
 
@@ -71,9 +73,9 @@ sharing a report.
 ## Refresh the phone
 
 Let pending changes finish syncing, then close and reopen the phone app, or
-reload its page while connected to the private network. The network-first shell
-updates assets; API data is never cached by the service worker. A fresh launch
-opens its profile's initial view (Weight entry or JobTracker Subjects); foreground
+reload its page while connected to the private network. The shell asks for the
+current release at every start. API data is never cached by the service worker.
+A fresh launch opens its profile's initial view (Weight entry or JobTracker Subjects); foreground
 resume preserves the active tab and draft. See [the iPhone apps guide](../guides/iphone-apps.md)
 before removing or re-adding an app. The complete browser remains at `/`.
 

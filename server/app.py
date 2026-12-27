@@ -14,13 +14,15 @@ Endpoint groups:
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.responses import JSONResponse
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -129,6 +131,20 @@ for router in (ops_router, sync_router, context_router, graphs_router, sessions_
     app.include_router(router)
 
 
+def web_release(web_dir: Path) -> tuple[str, dict[str, str]]:
+    """The name of this release and a digest per path. A phone saves only matching files."""
+    release = hashlib.sha256(CONTENT_SECURITY_POLICY.encode())
+    digests = {}
+    for path in sorted(web_dir.rglob("*")):
+        name = f"/{path.relative_to(web_dir).as_posix()}"
+        if path.is_file() and not path.is_symlink() and "/." not in name:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+            release.update(f"{name}\0{digest}\0".encode())
+            # A folder answers with its index.html.
+            digests[name] = digests[name.removesuffix("index.html")] = digest
+    return f"jobtracker-v{release.hexdigest()[:16]}", digests
+
+
 def _mount_web() -> None:
     """Serve the phone app from this same server.
 
@@ -140,6 +156,17 @@ def _mount_web() -> None:
     if not web_dir.is_dir():
         logger.warning("No web/ directory next to the server; phone app not served")
         return
+
+    # Fixed at startup: a deploy restarts the server after its files are complete.
+    version, digests = web_release(web_dir)
+    worker = (web_dir / "sw.js").read_text(encoding="utf-8")
+    worker = worker.replace('"jobtracker-source"', f'"{version}"', 1)
+    worker = worker.replace("const DIGESTS = {};", f"const DIGESTS = {json.dumps(digests)};", 1)
+
+    @app.api_route("/sw.js", methods=["GET", "HEAD"], include_in_schema=False)
+    def service_worker() -> Response:
+        return Response(worker, media_type="text/javascript")
+
     app.mount("/", StaticFiles(directory=str(web_dir), html=True), name="web")
     logger.info("Serving the phone app from %s", web_dir)
 

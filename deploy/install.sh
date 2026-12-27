@@ -58,7 +58,7 @@ ssh $SSH_OPTS "$SSH_TARGET" "mkdir -p '$JT_ROOT/app' '$JT_ROOT/data' '$JT_ROOT/s
 # shellcheck disable=SC2086
 rsync -az --delete --exclude-from="$HERE/.rsync-exclude" \
     ${SSH_OPTS:+-e "ssh $SSH_OPTS"} \
-    ./jobtracker ./server ./web ./requirements-base.txt ./requirements-server.txt ./deploy \
+    ./jobtracker ./server ./web ./requirements-base.txt ./requirements-server.txt ./constraints-server.txt ./deploy \
     "$SSH_TARGET:$JT_ROOT/app/"
 
 echo "==> Rendering unit file and backup script"
@@ -98,6 +98,7 @@ echo "==> Restarting the existing API service"
 ssh $SSH_OPTS "$SSH_TARGET" "python3 - $JT_QUOTED_ROOT '$JT_API_PORT'" <<'PY'
 from pathlib import Path
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -143,6 +144,12 @@ for attempt in range(60):
         if subprocess.check_output(['systemctl', 'is-active', 'jobtracker-api'], text=True).strip() == 'active':
             print('active')
             print(health)
+            with urllib.request.urlopen(f'http://127.0.0.1:{port}/sw.js', timeout=5) as response:
+                worker = response.read().decode()
+            release = re.search(r'const VERSION = "(jobtracker-v[0-9a-f]{16})"', worker)
+            if not release or 'const DIGESTS = {};' in worker:
+                raise SystemExit('The server does not name the phone release: it still runs the previous code')
+            print('Phone release', release[1])
             break
     except (OSError, subprocess.CalledProcessError):
         pass

@@ -5,9 +5,12 @@ The server is just ``TrackerService`` over SQLite, so it runs in-process here â€
 no network, no running server, no fixtures pointing at real data.
 """
 
+import hashlib
 import json
+import re
 import uuid
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -426,6 +429,54 @@ def test_the_service_worker_is_served_from_the_root(api):
     assert response.status_code == 200
     assert "javascript" in response.headers.get("content-type", "")
     assert "jobtracker-v" in response.text
+
+
+def test_the_service_worker_names_the_release_the_same_for_get_and_head(api):
+    web = Path(app_module.__file__).resolve().parents[1] / "web"
+    source = (web / "sw.js").read_text(encoding="utf-8")
+    version, digests = app_module.web_release(web)
+    got, head = api.get("/sw.js"), api.head("/sw.js")
+    filled = [f'const VERSION = "{version}";', f"const DIGESTS = {json.dumps(digests)};"]
+    assert all(line in got.text for line in filled)
+    assert got.text == source.replace('const VERSION = "jobtracker-source";', filled[0]).replace("const DIGESTS = {};", filled[1])
+    assert (head.status_code, head.content) == (200, b"")
+    assert head.headers == got.headers
+
+
+def test_a_phone_can_verify_every_file_it_saves(api):
+    """Each answer must have the digest in the worker, otherwise no phone can install it."""
+    worker = api.get("/sw.js").text
+    digests = json.loads(re.search(r"const DIGESTS = (.+);", worker)[1])
+    shell = re.findall(r'"(/[^"]*)"', re.search(r"const SHELL = \[([^\]]+)\]", worker)[1])
+    assert len(shell) > 60
+    for path in shell:
+        assert digests[path] == hashlib.sha256(api.get(path).content).hexdigest()[:16], path
+
+
+def test_the_release_name_follows_every_published_file(tmp_path, monkeypatch):
+    """Phones keep their saved shell as long as this name stays the same, so it may
+    not depend on a number that someone has to raise."""
+    outside = tmp_path / "outside"
+    outside.write_text("one")
+    web = tmp_path / "web"
+    (web / "shared").mkdir(parents=True)
+    page, module = web / "index.html", web / "shared/a.js"
+    page.write_text("page")
+    module.write_text("one")
+    seen = [app_module.web_release(web)[0]]
+    assert set(app_module.web_release(web)[1]) == {"/", "/index.html", "/shared/a.js"}
+    (web / ".DS_Store").write_text("Finder")
+    (web / ".hidden").mkdir()
+    (web / ".hidden/file.js").write_text("hidden")
+    (web / "link.js").symlink_to(outside)
+    (web / "folder").symlink_to(tmp_path, target_is_directory=True)
+    assert app_module.web_release(web)[0] == seen[0]
+    for change in (lambda: module.write_text("two"), lambda: module.rename(web / "shared/b.js"),
+                   lambda: (web / "icon.png").write_bytes(b"\x89"), lambda: page.unlink(),
+                   lambda: monkeypatch.setattr(app_module, "CONTENT_SECURITY_POLICY", "default-src 'none'")):
+        change()
+        seen.append(app_module.web_release(web)[0])
+    assert len(set(seen)) == len(seen)
 
 
 def test_the_offline_shell_is_cacheable_without_a_token(api):

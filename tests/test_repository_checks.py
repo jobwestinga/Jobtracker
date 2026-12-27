@@ -164,6 +164,16 @@ def test_transitive_web_asset_requires_cache_entry(tmp_path, statement):
     assert any("missing dependency" in error for error in check_web_assets.check(tmp_path))
 
 
+def test_a_release_number_kept_by_hand_is_refused(tmp_path):
+    for name in ("web/index.html", "web/manifest.webmanifest"):
+        put(tmp_path, name, "")
+    shell = 'const SHELL = ["/", "/manifest.webmanifest"];'
+    put(tmp_path, "web/sw.js", 'const VERSION = "jobtracker-source";\n' + shell)
+    assert not check_web_assets.check(tmp_path)
+    put(tmp_path, "web/sw.js", 'const VERSION = "jobtracker-v36";\n' + shell)
+    assert any("VERSION must stay" in error for error in check_web_assets.check(tmp_path))
+
+
 def test_unknown_context_and_interpreter_fail_without_app_import():
     with pytest.raises(ValueError, match="Unknown feature"):
         dev.feature_context("unknown.feature")

@@ -1,6 +1,7 @@
 # Server-only dependencies. The desktop app does not need these, and the server
 # does not need PySide6 — jobtracker.core/services import no Qt.
 -r requirements-base.txt
+-c constraints-server.txt
 # Floors at the first releases without the published request-parsing advisories
 # (FastAPI GHSA-f56c-v883-vx8r, Starlette GHSA-82w8-qh3p-5jfq and GHSA-86qp-5c8j-p5mr).
 fastapi>=0.163.2

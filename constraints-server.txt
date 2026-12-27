@@ -1,0 +1,23 @@
+# The exact versions the server runs, read on 27 December 2026 (Python 3.12.3). requirements-server.txt points here, so an install
+# on the server, in CI or for development gets the tested versions. To upgrade: raise the lines here, run the full suite in a new
+# environment, deploy, install on the server and check /health. Security releases are such a deliberate step too.
+annotated-doc==0.0.5
+annotated-types==0.8.0
+anyio==4.15.1
+click==8.5.0
+fastapi==0.165.2
+h11==0.16.0
+httptools==0.8.0
+idna==3.19
+opentelemetry-api==1.46.1
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-dotenv==1.2.3
+PyYAML==6.0.3
+starlette==1.10.0
+typing-inspection==0.4.4
+typing_extensions==4.16.0
+uvicorn==0.52.4
+uvloop==0.22.1
+watchfiles==1.2.0
+websockets==17.1

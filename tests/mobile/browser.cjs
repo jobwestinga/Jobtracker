@@ -1030,10 +1030,15 @@ async function phoneProfileChecks(browser, url) {
   await tracker.goto(`${url}/phone/jobtracker/`);
   await tracker.waitForSelector('#setup:not(.hidden)');
   assert.equal(await tracker.locator('#setup h1').textContent(), 'JobTracker');
+  let setupReads = 0;
+  const countContext = (request) => { if (new URL(request.url()).pathname === '/api/context') setupReads++; };
+  tracker.on('request', countContext);
   await tracker.locator('#setup-token').fill('synthetic-work-phone');
   await tracker.locator('#setup-save').click();
   await tracker.waitForSelector('#subject-list .card');
   await tracker.waitForFunction(() => document.querySelector('#sync-status').textContent.startsWith('Synced '));
+  tracker.off('request', countContext);
+  assert.equal(setupReads, 1, 'fresh sign-in reuses the authenticated context with an empty queue');
   assert.equal(await tracker.locator('#view-title').textContent(), 'Subjects');
   assert.deepEqual(await tracker.locator('.tab').evaluateAll((tabs) => tabs.map((tab) => tab.dataset.view)), ['goals', 'today', 'sessions', 'graphs']);
   assert.equal(await tracker.locator('#active-card').isVisible(), true);

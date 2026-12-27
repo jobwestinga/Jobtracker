@@ -95,13 +95,17 @@ them does.
   unchanged data only updates elapsed time. Use an initial/repair snapshot when
   needed, and load weight lazily through `/api/weight`. Keep response compression
   enabled rather than increasing repeated full-history requests.
-- `sw.js` makes it open with no signal. **Network-first everywhere**, falling
-  back to the cache: the app is deployed by rsync and reloaded by hand, so a
-  cache-first shell would keep serving yesterday's JavaScript after a deploy.
-  Bump `VERSION` in `sw.js` when the shell changes, and keep `SHELL` complete
-  for every transitive local import and stylesheet. The worker caches shell assets
-  only, never API responses, and never replays writes. The app's own outbox owns
-  retry identity and order; keep replay in one place.
+- `sw.js` makes it open with no signal. **One question per page load**: it asks
+  the server for `/sw.js`. The same `VERSION`, or two silent seconds, means that
+  the page gets its saved shell. Any other answer means network first per file, so
+  the first start after a deploy shows the new version while the browser installs
+  the new worker with its own cache. The server fills in `VERSION` when it starts,
+  with a hash of `web/`, and `DIGESTS` with a digest per path. Never put a number
+  there: phones keep a saved shell as long as the name stays the same. Only a file
+  that matches its digest is saved. Keep `SHELL` complete for every transitive local
+  import and stylesheet. The worker caches shell assets only, never API responses,
+  and never replays writes. The app's own outbox owns retry identity and order;
+  keep replay in one place.
 
 ## Profiles, installation and storage
 

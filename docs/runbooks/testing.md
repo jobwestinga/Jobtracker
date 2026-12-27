@@ -121,6 +121,11 @@ contrast, reduced motion, the plot options disclosure, Subject Quick Add and nam
 swatches; reflow covers every tab. The full-app harness also checks persistent
 sync feedback through offline saves, reload and replay, and that the status line
 opens its details.
+[Shell release checks](../../tests/mobile/shell-release.cjs) follow the service
+worker through deploys, a silent or faulty server, interrupted copies and the
+change-over from the previous worker. Every file reports its release, so no page may
+show two.
+`JOBTRACKER_BROWSER_ENGINE=webkit` repeats them in the engine of the iPhone.
 
 These checks follow the [WAI modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
 and [reflow guidance](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html).

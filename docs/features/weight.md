@@ -86,7 +86,7 @@ records the command boundary, synthetic data, repeated results and limits.
 [shell.css](../../web/styles/shell.css) owns the bottom bar; preserve the fixed
 app frame and home-indicator clearance. [The manifest](../../web/manifest.webmanifest)
 allows either orientation. New imports/styles must enter
-[sw.js](../../web/sw.js)'s shell inventory with a version bump.
+[sw.js](../../web/sw.js)'s shell inventory.
 
 The phone client is an installable web app, with an offline shell and durable
 outbox. [The phone apps guide](../guides/iphone-apps.md) explains separate Weight

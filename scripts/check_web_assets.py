@@ -17,6 +17,8 @@ def check(root: Path) -> list[str]:
     inventory_match = re.search(r"const SHELL\s*=\s*\[([\s\S]*?)\];", source)
     if not inventory_match:
         return ["sw.js: explicit SHELL inventory missing"]
+    if "const VERSION" in source and 'const VERSION = "jobtracker-source";' not in source:
+        return ["sw.js: VERSION must stay jobtracker-source, the server fills in the release"]
     inventory = re.findall(r'["\']([^"\']+)["\']', inventory_match.group(1))
     errors = []
     if len(inventory) != len(set(inventory)):
